@@ -1,6 +1,6 @@
 package com.laserorder.backend.repository;
 
-import com.laserorder.backend.model.Transaction;
+import com.laserorder.backend.entity.Transaction;
 import com.laserorder.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

@@ -1,6 +1,7 @@
 package com.laserorder.backend.service.impl;
 
-
+import com.laserorder.backend.dto.request.CreateUserRequest;
+import com.laserorder.backend.dto.response.UserResponse;
 import com.laserorder.backend.entity.User;
 import com.laserorder.backend.exception.UserNotFoundException;
 import com.laserorder.backend.mapper.UserMapper;
@@ -8,6 +9,7 @@ import com.laserorder.backend.repository.UserRepository;
 import com.laserorder.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,32 +24,34 @@ class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
-    public com.laserorder.backend.model.User createUser(com.laserorder.backend.model.User model) {
-        log.info("Creating user with email={}", model.getEmail());
+    public UserResponse createUser(CreateUserRequest request) {
+        log.info("Creating user with email={}", request.getEmail());
 
-        if (userRepository.existsByEmail(model.getEmail())) {
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
 
-        User entity = userMapper.toEntity(model);
-        // Note: Password encoding should generally happen here
-        return userMapper.toModel(userRepository.save(entity));
+        User entity = userMapper.toEntity(request);
+        entity.setPassword(passwordEncoder.encode(request.getPassword()));
+        
+        return userMapper.toResponse(userRepository.save(entity));
     }
 
     @Override
-    public com.laserorder.backend.model.User getUserById(Long id) {
+    public UserResponse getUserById(Long id) {
         return userRepository.findById(id)
-            .map(userMapper::toModel)
+            .map(userMapper::toResponse)
             .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
     }
 
     @Override
-    public List<com.laserorder.backend.model.User> getAllUsers() {
+    public List<UserResponse> getAllUsers() {
         return userRepository.findAll().stream()
-            .map(userMapper::toModel)
+            .map(userMapper::toResponse)
             .collect(Collectors.toList());
     }
 }

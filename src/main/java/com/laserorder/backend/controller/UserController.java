@@ -20,43 +20,43 @@ public class UserController {
 
     @GetMapping("/profile")
     @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<String> getProfile(Principal principal) {
-        return ResponseEntity.ok("User Profile - Welcome " + principal.getName());
+    public ResponseEntity<ApiResponse<String>> getProfile(Principal principal) {
+        return ResponseEntity.ok(ApiResponse.success("User Profile - Welcome " + principal.getName()));
     }
 
     @GetMapping("/orders")
     @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<String> getOrders(Principal principal) {
-        return ResponseEntity.ok("User orders for - " + principal.getName());
+    public ResponseEntity<ApiResponse<String>> getOrders(Principal principal) {
+        return ResponseEntity.ok(ApiResponse.success("User orders for - " + principal.getName()));
     }
 
     @GetMapping("/balance")
     @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<BalanceResponse> getBalance(Principal principal) {
+    public ResponseEntity<ApiResponse<BalanceResponse>> getBalance(Principal principal) {
         BalanceResponse response = walletService.getBalance(principal.getName());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @PostMapping("/topup")
     @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<TransactionResponse> topup(@Valid @RequestBody TopupRequest request,
+    public ResponseEntity<ApiResponse<TransactionResponse>> topup(@Valid @RequestBody TopupRequest request,
                                                      Principal principal) {
         TransactionResponse response = walletService.topup(principal.getName(), request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.success("Topup successful", response));
     }
 
     @PostMapping("/pay")
     @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<TransactionResponse> pay(@Valid @RequestBody PaymentRequest request,
+    public ResponseEntity<ApiResponse<TransactionResponse>> pay(@Valid @RequestBody PaymentRequest request,
                                                     Principal principal) {
         TransactionResponse response = walletService.pay(principal.getName(), request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.success("Payment successful", response));
     }
 
     @GetMapping("/transactions")
     @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<List<TransactionResponse>> getTransactionHistory(Principal principal) {
+    public ResponseEntity<ApiResponse<List<TransactionResponse>>> getTransactionHistory(Principal principal) {
         List<TransactionResponse> transactions = walletService.getTransactionHistory(principal.getName());
-        return ResponseEntity.ok(transactions);
+        return ResponseEntity.ok(ApiResponse.success(transactions));
     }
 }

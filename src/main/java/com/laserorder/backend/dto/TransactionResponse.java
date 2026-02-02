@@ -1,6 +1,6 @@
 package com.laserorder.backend.dto;
 
-import com.laserorder.backend.model.TransactionType;
+import com.laserorder.backend.entity.TransactionType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

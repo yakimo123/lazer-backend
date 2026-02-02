@@ -1,4 +1,4 @@
-package com.laserorder.backend.model;
+package com.laserorder.backend.entity;
 
 public enum Role {
     ADMIN,

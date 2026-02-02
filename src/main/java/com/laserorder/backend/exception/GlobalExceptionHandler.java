@@ -1,6 +1,6 @@
 package com.laserorder.backend.exception;
 
-import com.laserorder.backend.dto.response.ApiResponse;
+import com.laserorder.backend.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -19,7 +19,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiResponse<Void> handleInternalError(Exception ex) {
         log.error("Internal Error: ", ex);
-        return ApiResponse.error(500, ex.getMessage());
+        return ApiResponse.error(ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -28,6 +28,6 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getFieldErrors()
             .forEach(e -> errors.put(e.getField(), e.getDefaultMessage()));
-        return ApiResponse.error(400, "Validation failed", errors);
+        return ApiResponse.error("Validation failed", errors);
     }
 }

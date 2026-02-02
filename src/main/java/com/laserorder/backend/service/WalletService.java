@@ -1,8 +1,8 @@
 package com.laserorder.backend.service;
 
 import com.laserorder.backend.dto.*;
-import com.laserorder.backend.model.Transaction;
-import com.laserorder.backend.model.TransactionType;
+import com.laserorder.backend.entity.Transaction;
+import com.laserorder.backend.entity.TransactionType;
 import com.laserorder.backend.entity.User;
 import com.laserorder.backend.repository.TransactionRepository;
 import com.laserorder.backend.repository.UserRepository;

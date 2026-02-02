@@ -1,5 +1,6 @@
 package com.laserorder.backend.controller;
 
+import com.laserorder.backend.dto.ApiResponse;
 import com.laserorder.backend.dto.AuthResponse;
 import com.laserorder.backend.dto.LoginRequest;
 import com.laserorder.backend.dto.RegisterRequest;
@@ -17,14 +18,14 @@ public class AuthController {
     private final AuthService authService;
     
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.success("User registered successfully", response));
     }
     
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.success("Login successful", response));
     }
 }

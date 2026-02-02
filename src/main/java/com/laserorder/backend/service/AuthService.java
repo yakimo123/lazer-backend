@@ -3,7 +3,7 @@ package com.laserorder.backend.service;
 import com.laserorder.backend.dto.AuthResponse;
 import com.laserorder.backend.dto.LoginRequest;
 import com.laserorder.backend.dto.RegisterRequest;
-import com.laserorder.backend.model.Role;
+import com.laserorder.backend.entity.Role;
 import com.laserorder.backend.entity.User;
 import com.laserorder.backend.repository.UserRepository;
 import com.laserorder.backend.security.JwtUtil;
@@ -37,19 +37,20 @@ public class AuthService {
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        // Store Role as String
-        Role role = request.getRole() != null ? request.getRole() : Role.USER;
-        user.setRole(role.name());
+        
+        // Force Role USER per requirements
+        Role role = Role.USER;
+        user.setRole(role.name()); 
         user.setBalance(java.math.BigDecimal.ZERO);
         user.setCreatedAt(LocalDateTime.now());
         
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
         
         // Generate token
         UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
         String token = jwtUtil.generateToken(userDetails);
         
-        return new AuthResponse(token, user.getEmail(), Role.valueOf(user.getRole()));
+        return new AuthResponse(savedUser.getId(), token, Role.valueOf(savedUser.getRole()));
     }
     
     public AuthResponse login(LoginRequest request) {
@@ -65,6 +66,6 @@ public class AuthService {
         UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
         String token = jwtUtil.generateToken(userDetails);
         
-        return new AuthResponse(token, user.getEmail(), Role.valueOf(user.getRole()));
+        return new AuthResponse(user.getId(), token, Role.valueOf(user.getRole()));
     }
 }

@@ -1,6 +1,5 @@
 package com.laserorder.backend.dto;
 
-import com.laserorder.backend.model.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -21,5 +20,5 @@ public class RegisterRequest {
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
     
-    private Role role = Role.USER; // Default to USER
+    // Role is NOT client-controllable
 }

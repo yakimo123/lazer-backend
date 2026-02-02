@@ -1,7 +1,7 @@
 package com.laserorder.backend.controller;
 
 import com.laserorder.backend.dto.request.CreateImageRequest;
-import com.laserorder.backend.dto.response.ApiResponse;
+import com.laserorder.backend.dto.ApiResponse;
 import com.laserorder.backend.dto.response.ImageResponse;
 import com.laserorder.backend.service.ImageService;
 import jakarta.validation.Valid;

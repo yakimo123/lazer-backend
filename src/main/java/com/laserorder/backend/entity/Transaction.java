@@ -1,6 +1,5 @@
-package com.laserorder.backend.model;
+package com.laserorder.backend.entity;
 
-import com.laserorder.backend.entity.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,7 +1,7 @@
 package com.laserorder.backend.controller;
 
 import com.laserorder.backend.dto.request.CreatePaymentRequest;
-import com.laserorder.backend.dto.response.ApiResponse;
+import com.laserorder.backend.dto.ApiResponse;
 import com.laserorder.backend.dto.response.PaymentResponse;
 import com.laserorder.backend.service.PaymentService;
 import jakarta.validation.Valid;
