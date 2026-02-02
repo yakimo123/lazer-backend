@@ -1,7 +1,6 @@
 package com.laserorder.backend.service.impl;
 
-import com.laserorder.backend.dto.request.CreateUserRequest;
-import com.laserorder.backend.dto.response.UserResponse;
+
 import com.laserorder.backend.entity.User;
 import com.laserorder.backend.exception.UserNotFoundException;
 import com.laserorder.backend.mapper.UserMapper;
@@ -26,29 +25,29 @@ class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse createUser(CreateUserRequest request) {
-        log.info("Creating user with email={}", request.getEmail());
+    public com.laserorder.backend.model.User createUser(com.laserorder.backend.model.User model) {
+        log.info("Creating user with email={}", model.getEmail());
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists"); // Should use custom exception
+        if (userRepository.existsByEmail(model.getEmail())) {
+            throw new RuntimeException("Email already exists");
         }
 
-        User user = userMapper.toEntity(request);
-        // Note: Password encoding should happen here if security is implemented
-        return userMapper.toResponse(userRepository.save(user));
+        User entity = userMapper.toEntity(model);
+        // Note: Password encoding should generally happen here
+        return userMapper.toModel(userRepository.save(entity));
     }
 
     @Override
-    public UserResponse getUserById(Long id) {
+    public com.laserorder.backend.model.User getUserById(Long id) {
         return userRepository.findById(id)
-            .map(userMapper::toResponse)
+            .map(userMapper::toModel)
             .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
     }
 
     @Override
-    public List<UserResponse> getAllUsers() {
+    public List<com.laserorder.backend.model.User> getAllUsers() {
         return userRepository.findAll().stream()
-            .map(userMapper::toResponse)
+            .map(userMapper::toModel)
             .collect(Collectors.toList());
     }
 }
