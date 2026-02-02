@@ -9,6 +9,7 @@ import com.laserorder.backend.repository.UserRepository;
 import com.laserorder.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,7 @@ class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -30,12 +32,13 @@ class UserServiceImpl implements UserService {
         log.info("Creating user with email={}", request.getEmail());
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists"); // Should use custom exception
+            throw new RuntimeException("Email already exists");
         }
 
-        User user = userMapper.toEntity(request);
-        // Note: Password encoding should happen here if security is implemented
-        return userMapper.toResponse(userRepository.save(user));
+        User entity = userMapper.toEntity(request);
+        entity.setPassword(passwordEncoder.encode(request.getPassword()));
+        
+        return userMapper.toResponse(userRepository.save(entity));
     }
 
     @Override

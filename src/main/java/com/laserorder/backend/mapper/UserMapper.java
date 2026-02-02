@@ -8,11 +8,12 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "balance", constant = "0.0") // Default balance
-    @Mapping(target = "role", constant = "CUSTOMER") // Default role
-    @Mapping(target = "createdAt", ignore = true) // Handled by @CreatedDate
-    User toEntity(CreateUserRequest request);
+    
+    UserResponse toResponse(User entity);
 
-    UserResponse toResponse(User user);
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "balance", constant = "0")
+    @Mapping(target = "role", constant = "USER") // Default role
+    User toEntity(CreateUserRequest request);
 }
