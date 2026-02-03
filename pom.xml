@@ -101,6 +101,19 @@
 			<version>2.24.12</version>
 		</dependency>
 
+		<!-- Spring WebFlux for reactive HTTP calls to Gemini API -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webflux</artifactId>
+		</dependency>
+
+		<!-- Reactor Test for testing reactive code -->
+		<dependency>
+			<groupId>io.projectreactor</groupId>
+			<artifactId>reactor-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>

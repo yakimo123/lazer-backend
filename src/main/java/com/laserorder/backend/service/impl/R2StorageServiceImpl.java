@@ -85,6 +85,33 @@ class R2StorageServiceImpl implements R2StorageService {
     }
 
     @Override
+    public String uploadBytes(byte[] data, String folder, String fileName, String contentType) {
+        if (data == null || data.length == 0) {
+            throw new FileStorageException("Byte data is empty or null");
+        }
+
+        String fileKey = folder + "/" + fileName;
+
+        try {
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                .bucket(r2Properties.getBucketName())
+                .key(fileKey)
+                .contentType(contentType)
+                .contentLength((long) data.length)
+                .build();
+
+            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(data));
+
+            log.info("Successfully uploaded byte data: {} to R2 bucket: {}", fileKey, r2Properties.getBucketName());
+            return fileKey;
+
+        } catch (S3Exception e) {
+            log.error("Failed to upload byte data to R2: {}", e.getMessage());
+            throw new FileStorageException("Failed to upload byte data to R2 storage", e);
+        }
+    }
+
+    @Override
     public String getPublicUrl(String fileKey) {
         String publicUrl = r2Properties.getPublicUrl();
         if (StringUtils.hasText(publicUrl)) {

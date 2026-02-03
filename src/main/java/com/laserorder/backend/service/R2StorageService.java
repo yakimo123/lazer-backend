@@ -17,6 +17,17 @@ public interface R2StorageService {
     String uploadFile(MultipartFile file, String folder);
     
     /**
+     * Uploads byte array data to R2 storage.
+     *
+     * @param data        the byte array to upload
+     * @param folder      the folder/prefix in the bucket
+     * @param fileName    the file name
+     * @param contentType the content type (e.g., "image/png")
+     * @return the file key (path) in the bucket
+     */
+    String uploadBytes(byte[] data, String folder, String fileName, String contentType);
+    
+    /**
      * Deletes a file from R2 storage.
      *
      * @param fileKey the file key to delete

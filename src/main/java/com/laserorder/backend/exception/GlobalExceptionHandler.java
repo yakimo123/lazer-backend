@@ -30,6 +30,13 @@ public class GlobalExceptionHandler {
         return ApiResponse.error(ex.getMessage());
     }
 
+    @ExceptionHandler(GeminiProcessingException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    public ApiResponse<Void> handleGeminiProcessing(GeminiProcessingException ex) {
+        log.error("Gemini AI processing error: {}", ex.getMessage());
+        return ApiResponse.error("AI processing failed: " + ex.getMessage());
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public ApiResponse<Void> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
