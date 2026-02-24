@@ -12,24 +12,27 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "user", source = "userId", qualifiedByName = "mapUser")
     @Mapping(target = "material", source = "materialId", qualifiedByName = "mapMaterial")
-    @Mapping(target = "originalImage", source = "originalImageId", qualifiedByName = "mapImage")
-    @Mapping(target = "laserMachine", ignore = true) // assigned later
-    @Mapping(target = "finalImagePath", ignore = true)
+    @Mapping(target = "laserMachine", source = "laserMachineId", qualifiedByName = "mapLaserMachine")
+    @Mapping(target = "images", source = "imageIds", qualifiedByName = "mapImages")
     @Mapping(target = "status", constant = "PENDING")
-    @Mapping(target = "totalCost", constant = "0.0") // Calculated logic needed
+    @Mapping(target = "totalCost", constant = "0.0") // Overridden in service
     @Mapping(target = "createdAt", ignore = true)
     Order toEntity(CreateOrderRequest request);
 
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "materialName", source = "material.name")
-    @Mapping(target = "originalImagePath", source = "originalImage.filePath")
     @Mapping(target = "laserMachineName", source = "laserMachine.name")
+    @Mapping(target = "imagePaths", source = "images", qualifiedByName = "mapImagePaths")
     @Mapping(target = "engravingParameters", ignore = true) // Handled manually or via another method if linked
     OrderResponse toResponse(Order order);
 
@@ -48,9 +51,19 @@ public interface OrderMapper {
         if (id == null) return null;
         return Material.builder().id(id).build();
     }
-    @Named("mapImage")
-    default Image mapImage(Long id) {
+    @Named("mapLaserMachine")
+    default com.laserorder.backend.entity.LaserMachine mapLaserMachine(Long id) {
         if (id == null) return null;
-        return Image.builder().id(id).build();
+        return com.laserorder.backend.entity.LaserMachine.builder().id(id).build();
+    }
+    @Named("mapImages")
+    default Set<Image> mapImages(List<Long> ids) {
+        if (ids == null) return null;
+        return ids.stream().map(id -> Image.builder().id(id).build()).collect(Collectors.toSet());
+    }
+    @Named("mapImagePaths")
+    default List<String> mapImagePaths(Set<Image> images) {
+        if (images == null) return null;
+        return images.stream().map(Image::getFilePath).collect(Collectors.toList());
     }
 }
