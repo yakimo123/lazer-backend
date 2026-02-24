@@ -28,4 +28,9 @@ public class OrderController {
     public ApiResponse<List<OrderResponse>> getByUser(@PathVariable Long userId) {
         return ApiResponse.success(orderService.getOrdersByUserId(userId));
     }
+
+    @GetMapping("/phone/{phone}")
+    public ApiResponse<List<OrderResponse>> getByPhone(@PathVariable String phone) {
+        return ApiResponse.success(orderService.getOrdersByCustomerPhone(phone));
+    }
 }

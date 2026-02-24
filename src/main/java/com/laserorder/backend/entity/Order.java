@@ -7,6 +7,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "orders") // "ORDER" is reserved
@@ -19,8 +21,14 @@ public class Order {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id") // Nullable for guest users
     private User user;
+
+    @Column(name = "customer_name")
+    private String customerName;
+
+    @Column(name = "customer_phone")
+    private String customerPhone;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
@@ -30,12 +38,17 @@ public class Order {
     @JoinColumn(name = "laser_machine_id")
     private LaserMachine laserMachine;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "original_image_id")
-    private Image originalImage;
+    @Column(name = "size")
+    private String size;
 
-    @Column(name = "final_image_path")
-    private String finalImagePath;
+    @OneToMany
+    @JoinTable(
+        name = "order_images",
+        joinColumns = @JoinColumn(name = "order_id"),
+        inverseJoinColumns = @JoinColumn(name = "image_id")
+    )
+    @Builder.Default
+    private Set<Image> images = new HashSet<>();
 
     @Column(nullable = false)
     private String status;
@@ -46,8 +59,4 @@ public class Order {
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
-
-    // Bi-directional constraint not strictly required by ERD but helpful
-    // @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
-    // private EngravingParameter engravingParameter;
 }

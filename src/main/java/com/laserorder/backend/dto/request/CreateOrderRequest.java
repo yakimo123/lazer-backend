@@ -5,19 +5,27 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter @Setter
 public class CreateOrderRequest {
-    @NotNull
-    private Long userId;
+    private Long userId; // Nullable for guest
+
+    private String customerName;
+
+    private String customerPhone;
+
     @NotNull
     private Long materialId;
-    @NotNull
-    private Long originalImageId;
 
-    // Optional: Machine might be assigned by system or admin, but let's allow user selection if needed
-    // or just assume pending assignment. ERD shows assigned_to -> LaserMachine
-    // Let's assume initially it's null (unassigned) or auto-assigned.
-    // I will exclude it from User request for now, or make optional.
+    @NotNull
+    private Long laserMachineId;
+
+    @NotNull
+    private List<Long> imageIds;
+
+    @NotNull
+    private String size;
 
     @NotNull
     @Valid

@@ -12,8 +12,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.laserorder.backend.entity.PrintPricing;
 
 @Service
 @RequiredArgsConstructor
@@ -25,28 +28,47 @@ class OrderServiceImpl implements OrderService {
     private final EngravingParameterRepository engravingParameterRepository;
     private final UserRepository userRepository;
     private final MaterialRepository materialRepository;
+    private final LaserMachineRepository laserMachineRepository;
     private final ImageRepository imageRepository;
+    private final PrintPricingRepository printPricingRepository;
     private final OrderMapper orderMapper;
 
     @Override
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
-        log.info("Creating order for user: {}", request.getUserId());
+        log.info("Creating order...");
 
-        if (!userRepository.existsById(request.getUserId())) {
+        if (request.getUserId() != null && !userRepository.existsById(request.getUserId())) {
             throw new RuntimeException("User not found");
         }
         if (!materialRepository.existsById(request.getMaterialId())) {
             throw new RuntimeException("Material not found");
         }
-        if (!imageRepository.existsById(request.getOriginalImageId())) {
-            throw new RuntimeException("Image not found");
+        if (!laserMachineRepository.existsById(request.getLaserMachineId())) {
+            throw new RuntimeException("Laser machine not found");
+        }
+        if (request.getImageIds() == null || request.getImageIds().isEmpty()) {
+            throw new RuntimeException("At least one image is required");
+        }
+        List<com.laserorder.backend.entity.Image> images = imageRepository.findAllById(request.getImageIds());
+        if (images.size() != request.getImageIds().size()) {
+            throw new RuntimeException("Some images were not found");
         }
 
+        PrintPricing pricing = printPricingRepository
+            .findByMaterialIdAndSizeAndLaserMachineId(request.getMaterialId(), request.getSize(), request.getLaserMachineId())
+            .orElseThrow(() -> new RuntimeException("Pricing not found for this configuration"));
+
+        BigDecimal totalCost = pricing.getPrice().multiply(new BigDecimal(images.size()));
+
         Order order = orderMapper.toEntity(request);
-        order.setUser(userRepository.getReferenceById(request.getUserId()));
+        if (request.getUserId() != null) {
+            order.setUser(userRepository.getReferenceById(request.getUserId()));
+        }
         order.setMaterial(materialRepository.getReferenceById(request.getMaterialId()));
-        order.setOriginalImage(imageRepository.getReferenceById(request.getOriginalImageId()));
+        order.setLaserMachine(laserMachineRepository.getReferenceById(request.getLaserMachineId()));
+        order.setImages(new java.util.HashSet<>(images));
+        order.setTotalCost(totalCost);
         
         Order savedOrder = orderRepository.save(order);
 
@@ -65,6 +87,18 @@ class OrderServiceImpl implements OrderService {
     @Override
     public List<OrderResponse> getOrdersByUserId(Long userId) {
         return orderRepository.findByUserId(userId).stream()
+            .map(order -> {
+                OrderResponse res = orderMapper.toResponse(order);
+                engravingParameterRepository.findByOrderId(order.getId())
+                    .ifPresent(params -> res.setEngravingParameters(orderMapper.toEngravingDTO(params)));
+                return res;
+            })
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<OrderResponse> getOrdersByCustomerPhone(String customerPhone) {
+        return orderRepository.findByCustomerPhone(customerPhone).stream()
             .map(order -> {
                 OrderResponse res = orderMapper.toResponse(order);
                 engravingParameterRepository.findByOrderId(order.getId())
