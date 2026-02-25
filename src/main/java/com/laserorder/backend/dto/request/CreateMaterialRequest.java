@@ -10,14 +10,11 @@ import java.math.BigDecimal;
 
 @Getter @Setter
 public class CreateMaterialRequest {
+
     @NotBlank
     private String name;
 
-    @NotNull
-    private Long materialTypeId;
-
-    @NotNull
-    private Long materialSourceId;
+    private String description;
 
     @NotNull
     @DecimalMin("0.0")

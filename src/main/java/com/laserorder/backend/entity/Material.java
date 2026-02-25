@@ -14,16 +14,12 @@ public class Material {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_type_id")
-    private MaterialType materialType;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_source_id")
-    private MaterialSource materialSource;
+    /** Optional description: e.g. "Wood - 3mm", "Acrylic - Transparent" */
+    @Column
+    private String description;
 
     @Column(name = "price_per_unit", nullable = false)
     private BigDecimal pricePerUnit;

@@ -12,9 +12,18 @@ public class LaserMachine {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String name;
 
+    /** e.g. "CO2 60W – Dùng cho gỗ, acrylic" */
+    @Column
+    private String description;
+
+    /**
+     * Machine status: AVAILABLE, BUSY, MAINTENANCE
+     * Automatically managed by order processing lifecycle.
+     */
     @Column(nullable = false)
-    private String status; // e.g., AVAILABLE, BUSY
+    @Builder.Default
+    private String status = "AVAILABLE";
 }
