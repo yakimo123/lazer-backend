@@ -20,8 +20,11 @@ public class MqttConfig {
     @Value("${mqtt.broker.url:tcp://localhost:1883}")
     private String brokerUrl;
 
-    @Value("${mqtt.client.id:lazer_backend_client}")
-    private String clientId;
+    @Value("${mqtt.client.id:lazer_backend}")
+    private String baseClientId;
+
+    // Append a random UUID to prevent Client ID collisions if multiple instances run
+    private final String clientId = baseClientId + "_" + java.util.UUID.randomUUID().toString().substring(0, 8);
 
     @Value("${mqtt.username:}")
     private String username;
@@ -41,6 +44,8 @@ public class MqttConfig {
         if (!password.isEmpty()) options.setPassword(password.toCharArray());
         options.setAutomaticReconnect(true);
         options.setCleanSession(true);
+        options.setConnectionTimeout(30);
+        options.setKeepAliveInterval(60);
         factory.setConnectionOptions(options);
         return factory;
     }
