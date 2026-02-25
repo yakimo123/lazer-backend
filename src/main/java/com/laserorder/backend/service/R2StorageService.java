@@ -41,4 +41,12 @@ public interface R2StorageService {
      * @return the public URL
      */
     String getPublicUrl(String fileKey);
+
+    /**
+     * Downloads a file from R2 storage.
+     *
+     * @param fileKey the file key
+     * @return the byte array of the file
+     */
+    byte[] downloadFile(String fileKey);
 }

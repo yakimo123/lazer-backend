@@ -11,8 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 
 import java.io.IOException;
 import java.util.Set;
@@ -122,6 +125,21 @@ class R2StorageServiceImpl implements R2StorageService {
         }
         // Fall back to endpoint URL
         return r2Properties.getEndpoint() + "/" + r2Properties.getBucketName() + "/" + fileKey;
+    }
+
+    @Override
+    public byte[] downloadFile(String fileKey) {
+        try {
+            GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+                .bucket(r2Properties.getBucketName())
+                .key(fileKey)
+                .build();
+            ResponseBytes<GetObjectResponse> objectBytes = s3Client.getObjectAsBytes(getObjectRequest);
+            return objectBytes.asByteArray();
+        } catch (S3Exception e) {
+            log.error("Failed to download file from R2: {}", e.getMessage());
+            throw new FileStorageException("Failed to download file from R2 storage", e);
+        }
     }
 
     private void validateFile(MultipartFile file) {

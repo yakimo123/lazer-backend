@@ -56,6 +56,9 @@ public class Order {
     @Column(name = "total_cost")
     private BigDecimal totalCost;
 
+    @Column(name = "gcode_url")
+    private String gcodeUrl;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

@@ -1,33 +1,30 @@
 package com.laserorder.backend.dto.request;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.List;
-
 @Getter @Setter
 public class CreateOrderRequest {
+
     private Long userId; // Nullable for guest
 
     private String customerName;
 
     private String customerPhone;
 
+    /**
+     * ID of the selected PrintPricing configuration.
+     * This determines the material, laser machine, size, and price of the order.
+     * Call GET /api/v1/print-pricing to get the available options.
+     */
     @NotNull
-    private Long materialId;
+    private Long printPricingId;
 
+    /**
+     * ID of the single image to be engraved.
+     * Only one image is allowed per order.
+     */
     @NotNull
-    private Long laserMachineId;
-
-    @NotNull
-    private List<Long> imageIds;
-
-    @NotNull
-    private String size;
-
-    @NotNull
-    @Valid
-    private EngravingParameterDTO engravingParameters;
+    private Long imageId;
 }

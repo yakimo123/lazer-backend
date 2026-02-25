@@ -58,21 +58,18 @@ class ImageServiceImpl implements ImageService {
             throw new UserNotFoundException("User not found: " + userId);
         }
 
-        // Upload file to R2 storage
         String fileKey = r2StorageService.uploadFile(file, IMAGE_FOLDER);
         String publicUrl = r2StorageService.getPublicUrl(fileKey);
 
-        // Create image entity
         Image image = Image.builder()
             .user(userRepository.getReferenceById(userId))
             .filePath(publicUrl)
             .imageType(imageType)
-                .createdAt(LocalDateTime.now())
+            .createdAt(LocalDateTime.now())
             .build();
 
         Image savedImage = imageRepository.save(image);
         log.info("Image uploaded successfully with id: {}", savedImage.getId());
-
         return imageMapper.toResponse(savedImage);
     }
 
@@ -94,12 +91,10 @@ class ImageServiceImpl implements ImageService {
 
         // Determine content type from file name
         String contentType = determineContentType(fileName);
-        
-        // Upload byte array to R2 storage
+
         String fileKey = r2StorageService.uploadBytes(imageData, IMAGE_FOLDER, fileName, contentType);
         String publicUrl = r2StorageService.getPublicUrl(fileKey);
 
-        // Create image entity
         Image image = Image.builder()
             .user(userRepository.getReferenceById(userId))
             .filePath(publicUrl)
@@ -109,7 +104,6 @@ class ImageServiceImpl implements ImageService {
 
         Image savedImage = imageRepository.save(image);
         log.info("Processed image saved successfully with id: {}", savedImage.getId());
-
         return imageMapper.toResponse(savedImage);
     }
 
