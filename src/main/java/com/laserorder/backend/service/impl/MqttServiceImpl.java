@@ -21,7 +21,7 @@ class MqttServiceImpl implements MqttService {
     private final ObjectMapper objectMapper;
 
     @Override
-    public void publishOrderReady(String orderId, String gcodeUrl) {
+    public void publishOrderReady(String orderId, String gcodeUrl, String macAddress) {
         try {
             Map<String, Object> payload = Map.of(
                 "command", "START_PRINT",
@@ -30,9 +30,10 @@ class MqttServiceImpl implements MqttService {
             );
             String jsonMessage = objectMapper.writeValueAsString(payload);
             
-            log.info("Publishing MQTT message for order {}: {}", orderId, jsonMessage);
+            String topic = "lazer/machines/" + macAddress + "/command";
+            log.info("Publishing MQTT message for order {}: {} on topic {}", orderId, jsonMessage, topic);
             Message<String> message = MessageBuilder.withPayload(jsonMessage)
-                .setHeader(MqttHeaders.TOPIC, "lazer/orders/ready")
+                .setHeader(MqttHeaders.TOPIC, topic)
                 .setHeader(MqttHeaders.QOS, 1)
                 .build();
                 

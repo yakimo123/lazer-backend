@@ -14,6 +14,8 @@ public class CreateMaterialRequest {
     @NotBlank
     private String name;
 
+    private String color;
+
     private String description;
 
     @NotNull

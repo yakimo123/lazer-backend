@@ -30,6 +30,9 @@ public class Order {
     @Column(name = "customer_phone")
     private String customerPhone;
 
+    @Column(name = "shipping_address")
+    private String shippingAddress;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
@@ -53,8 +56,11 @@ public class Order {
     @Column(nullable = false)
     private String status;
 
-    @Column(name = "total_cost")
-    private BigDecimal totalCost;
+    @Column(name = "total_amount")
+    private BigDecimal totalAmount;
+
+    @Column(name = "rejection_reason")
+    private String rejectionReason;
 
     @Column(name = "gcode_url")
     private String gcodeUrl;

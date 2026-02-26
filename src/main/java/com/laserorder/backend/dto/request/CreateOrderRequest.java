@@ -13,6 +13,8 @@ public class CreateOrderRequest {
 
     private String customerPhone;
 
+    private String shippingAddress;
+
     /**
      * ID of the selected PrintPricing configuration.
      * This determines the material, laser machine, size, and price of the order.

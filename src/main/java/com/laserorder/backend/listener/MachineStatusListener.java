@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Optional;
+import java.time.LocalDateTime;
+import com.laserorder.backend.service.MqttService;
 
 /**
  * Listens to MQTT messages from the laser machine PC on topic: lazer/machines/status
@@ -33,6 +35,7 @@ public class MachineStatusListener {
     private final LaserMachineRepository laserMachineRepository;
     private final OrderRepository orderRepository;
     private final ObjectMapper objectMapper;
+    private final MqttService mqttService;
 
     @ServiceActivator(inputChannel = "mqttInboundChannel")
     public void handleMachineStatus(Message<String> message) {
@@ -48,14 +51,28 @@ public class MachineStatusListener {
             Long orderId = getLong(data, "orderId");
             String orderStatus = (String) data.get("orderStatus"); // nullable
 
-            // Update machine status (BUSY / AVAILABLE)
+            // Update machine status and heartbeat
             if (machineId != null && machineStatus != null) {
                 Optional<LaserMachine> machineOpt = laserMachineRepository.findById(machineId);
                 if (machineOpt.isPresent()) {
                     LaserMachine machine = machineOpt.get();
                     machine.setStatus(machineStatus);
+                    machine.setLastSeenAt(LocalDateTime.now());
                     laserMachineRepository.save(machine);
-                    log.info("Machine {} status updated to {}", machineId, machineStatus);
+                    log.info("Machine {} status updated to {} and lastSeenAt updated.", machineId, machineStatus);
+                    
+                    // Dispatcher Queue Logic: If machine is AVAILABLE, dispatch next order
+                    if ("AVAILABLE".equals(machineStatus)) {
+                        Optional<Order> nextOrderOpt = orderRepository.findFirstByLaserMachineIdAndStatusOrderByCreatedAtAsc(machineId, "READY_TO_PRINT");
+                        if (nextOrderOpt.isPresent()) {
+                            Order nextOrder = nextOrderOpt.get();
+                            log.info("Machine {} is AVAILABLE. Dispatching queued order {} now.", machineId, nextOrder.getId());
+                            mqttService.publishOrderReady(nextOrder.getId().toString(), nextOrder.getGcodeUrl(), machine.getMacAddress());
+                        } else {
+                            log.info("Machine {} is AVAILABLE, but no queued orders were found.", machineId);
+                        }
+                    }
+
                 } else {
                     log.warn("Machine {} not found in DB, skipping status update", machineId);
                 }

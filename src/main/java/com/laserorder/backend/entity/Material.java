@@ -17,6 +17,9 @@ public class Material {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @Column
+    private String color;
+
     /** Optional description: e.g. "Wood - 3mm", "Acrylic - Transparent" */
     @Column
     private String description;

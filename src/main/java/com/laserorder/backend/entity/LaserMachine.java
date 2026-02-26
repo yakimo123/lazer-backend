@@ -15,15 +15,21 @@ public class LaserMachine {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @Column(unique = true)
+    private String macAddress;
+
     /** e.g. "CO2 60W – Dùng cho gỗ, acrylic" */
     @Column
     private String description;
 
     /**
-     * Machine status: AVAILABLE, BUSY, MAINTENANCE
-     * Automatically managed by order processing lifecycle.
+     * Machine status: AVAILABLE, BUSY, OFFLINE, MAINTENANCE
+     * Automatically managed by order processing lifecycle and heartbeats.
      */
     @Column(nullable = false)
     @Builder.Default
     private String status = "AVAILABLE";
+
+    @Column(name = "last_seen_at")
+    private java.time.LocalDateTime lastSeenAt;
 }

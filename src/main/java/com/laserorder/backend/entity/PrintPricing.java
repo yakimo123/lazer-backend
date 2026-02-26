@@ -25,6 +25,7 @@ public class PrintPricing {
     @JoinColumn(name = "laser_machine_id", nullable = false)
     private LaserMachine laserMachine;
 
-    @Column(nullable = false)
-    private BigDecimal price;
+    // Database schema uses "price", but we rename it in DTOs to basePrice
+    @Column(name = "price", nullable = false)
+    private BigDecimal basePrice;
 }

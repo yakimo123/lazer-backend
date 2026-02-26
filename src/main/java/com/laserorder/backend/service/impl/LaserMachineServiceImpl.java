@@ -1,6 +1,7 @@
 package com.laserorder.backend.service.impl;
 
 import com.laserorder.backend.dto.request.CreateLaserMachineRequest;
+import com.laserorder.backend.dto.request.UpdateLaserMachineRequest;
 import com.laserorder.backend.dto.response.LaserMachineResponse;
 import com.laserorder.backend.entity.LaserMachine;
 import com.laserorder.backend.mapper.LaserMachineMapper;
@@ -43,6 +44,16 @@ class LaserMachineServiceImpl implements LaserMachineService {
         return laserMachineRepository.findById(id)
             .map(laserMachineMapper::toResponse)
             .orElseThrow(() -> new RuntimeException("LaserMachine not found: " + id));
+    }
+
+    @Override
+    @Transactional
+    public LaserMachineResponse update(Long id, UpdateLaserMachineRequest request) {
+        log.info("Updating laser machine: {}", id);
+        LaserMachine machine = laserMachineRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("LaserMachine not found: " + id));
+        laserMachineMapper.updateEntity(request, machine);
+        return laserMachineMapper.toResponse(laserMachineRepository.save(machine));
     }
 
     @Override

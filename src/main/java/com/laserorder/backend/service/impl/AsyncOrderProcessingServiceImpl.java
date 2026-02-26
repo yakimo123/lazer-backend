@@ -102,11 +102,17 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
 
             log.info("Updating order {} to READY_TO_PRINT", orderId);
             order.setGcodeUrl(publicUrl);
-            // G-code is ready — machine PC will receive MQTT and update machine status to BUSY when it starts printing
             order.setStatus("READY_TO_PRINT");
             orderRepository.save(order);
 
-            mqttService.publishOrderReady(orderId.toString(), publicUrl);
+            // Fetch machine status
+            com.laserorder.backend.entity.LaserMachine machine = order.getLaserMachine();
+            if ("AVAILABLE".equals(machine.getStatus())) {
+                log.info("Machine {} is AVAILABLE. Dispatching immediately.", machine.getMacAddress());
+                mqttService.publishOrderReady(orderId.toString(), publicUrl, machine.getMacAddress());
+            } else {
+                log.info("Machine {} is currently {}. Order {} queued as READY_TO_PRINT.", machine.getMacAddress(), machine.getStatus(), orderId);
+            }
 
             // Cleanup temp files
             Files.deleteIfExists(pngPath);
