@@ -2,6 +2,7 @@ package com.laserorder.backend.controller;
 
 import com.laserorder.backend.dto.ApiResponse;
 import com.laserorder.backend.dto.request.CreateLaserMachineRequest;
+import com.laserorder.backend.dto.request.UpdateLaserMachineRequest;
 import com.laserorder.backend.dto.request.UpdateLaserMachineStatusRequest;
 import com.laserorder.backend.dto.response.LaserMachineResponse;
 import com.laserorder.backend.service.LaserMachineService;
@@ -33,6 +34,13 @@ public class LaserMachineController {
     @GetMapping("/{id}")
     public ApiResponse<LaserMachineResponse> getById(@PathVariable Long id) {
         return ApiResponse.success(laserMachineService.getById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ApiResponse<LaserMachineResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateLaserMachineRequest request) {
+        return ApiResponse.success(laserMachineService.update(id, request));
     }
 
     /**

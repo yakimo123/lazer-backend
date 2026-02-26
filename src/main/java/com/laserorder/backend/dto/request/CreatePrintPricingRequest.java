@@ -18,5 +18,5 @@ public class CreatePrintPricingRequest {
     private Long laserMachineId;
 
     @NotNull
-    private BigDecimal price;
+    private BigDecimal basePrice;
 }

@@ -1,6 +1,7 @@
 package com.laserorder.backend.controller;
 
 import com.laserorder.backend.dto.request.CreateMaterialRequest;
+import com.laserorder.backend.dto.request.UpdateMaterialRequest;
 import com.laserorder.backend.dto.ApiResponse;
 import com.laserorder.backend.dto.response.MaterialResponse;
 import com.laserorder.backend.service.MaterialService;
@@ -30,5 +31,18 @@ public class MaterialController {
     public ApiResponse<Page<MaterialResponse>> getAll(
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         return ApiResponse.success(materialService.getAllMaterials(pageable));
+    }
+
+    @PutMapping("/{id}")
+    public ApiResponse<MaterialResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateMaterialRequest request) {
+        return ApiResponse.success(materialService.updateMaterial(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        materialService.deleteMaterial(id);
     }
 }

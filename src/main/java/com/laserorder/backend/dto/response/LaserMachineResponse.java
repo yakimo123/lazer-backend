@@ -8,6 +8,7 @@ import lombok.Setter;
 public class LaserMachineResponse {
     private Long id;
     private String name;
+    private String macAddress;
     private String description;
     /** AVAILABLE | BUSY | MAINTENANCE */
     private String status;

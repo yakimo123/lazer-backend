@@ -9,16 +9,17 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {MaterialMapper.class, LaserMachineMapper.class})
 public interface PrintPricingMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "material", source = "materialId", qualifiedByName = "mapMaterial")
     @Mapping(target = "laserMachine", source = "laserMachineId", qualifiedByName = "mapLaserMachine")
+    @Mapping(target = "basePrice", source = "basePrice")
     PrintPricing toEntity(CreatePrintPricingRequest request);
 
-    @Mapping(target = "materialName", source = "material.name")
-    @Mapping(target = "laserMachineName", source = "laserMachine.name")
+    @Mapping(target = "material", source = "material")
+    @Mapping(target = "laserMachine", source = "laserMachine")
     PrintPricingResponse toResponse(PrintPricing entity);
 
     @Named("mapMaterial")

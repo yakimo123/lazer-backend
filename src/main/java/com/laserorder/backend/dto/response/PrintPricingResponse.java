@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 @Getter @Setter @Builder
 public class PrintPricingResponse {
     private Long id;
-    private String materialName;
+    private MaterialResponse material;
+    private LaserMachineResponse laserMachine;
     private String size;
-    private String laserMachineName;
-    private BigDecimal price;
+    private BigDecimal basePrice;
 }

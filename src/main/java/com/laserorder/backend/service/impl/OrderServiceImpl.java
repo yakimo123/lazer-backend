@@ -12,6 +12,8 @@ import com.laserorder.backend.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,11 +56,12 @@ class OrderServiceImpl implements OrderService {
         Order order = Order.builder()
             .customerName(request.getCustomerName())
             .customerPhone(request.getCustomerPhone())
+            .shippingAddress(request.getShippingAddress())
             .material(pricing.getMaterial())
             .laserMachine(pricing.getLaserMachine())
             .size(pricing.getSize())
             .images(Set.of(image))
-            .totalCost(pricing.getPrice())
+            .totalAmount(pricing.getBasePrice())
             .status("PENDING")
             .build();
 
@@ -67,14 +70,15 @@ class OrderServiceImpl implements OrderService {
         }
 
         Order savedOrder = orderRepository.save(order);
-        log.info("Order {} created with status PENDING, totalCost={}", savedOrder.getId(), pricing.getPrice());
-
-        // Trigger async image → G-code processing
-        applicationEventPublisher.publishEvent(
-            new com.laserorder.backend.event.OrderCreatedEvent(this, savedOrder.getId())
-        );
+        log.info("Order {} created with status PENDING, totalAmount={}. Awaiting admin approval.", savedOrder.getId(), pricing.getBasePrice());
 
         return orderMapper.toResponse(savedOrder);
+    }
+
+    @Override
+    public Page<OrderResponse> getAllOrders(Pageable pageable) {
+        return orderRepository.findAll(pageable)
+            .map(orderMapper::toResponse);
     }
 
     @Override
@@ -89,5 +93,46 @@ class OrderServiceImpl implements OrderService {
         return orderRepository.findByCustomerPhone(customerPhone).stream()
             .map(orderMapper::toResponse)
             .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse approveOrder(Long id) {
+        log.info("Approving order {}", id);
+        Order order = orderRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Order not found: " + id));
+
+        if (!"PENDING".equals(order.getStatus())) {
+            throw new RuntimeException("Only PENDING orders can be approved. Current status: " + order.getStatus());
+        }
+
+        order.setStatus("PROCESSING_IMAGE");
+        order.setRejectionReason(null);
+        Order savedOrder = orderRepository.save(order);
+
+        // Trigger async image → G-code processing now that admin has approved
+        applicationEventPublisher.publishEvent(
+            new com.laserorder.backend.event.OrderCreatedEvent(this, savedOrder.getId())
+        );
+
+        return orderMapper.toResponse(savedOrder);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse rejectOrder(Long id, String reason) {
+        log.info("Rejecting order {} with reason: {}", id, reason);
+        Order order = orderRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Order not found: " + id));
+
+        if (!"PENDING".equals(order.getStatus())) {
+            throw new RuntimeException("Only PENDING orders can be rejected. Current status: " + order.getStatus());
+        }
+
+        order.setStatus("REJECTED");
+        order.setRejectionReason(reason);
+        Order savedOrder = orderRepository.save(order);
+
+        return orderMapper.toResponse(savedOrder);
     }
 }

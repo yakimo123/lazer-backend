@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 public class MaterialResponse {
     private Long id;
     private String name;
+    private String color;
     private String description;
     private BigDecimal pricePerUnit;
 }

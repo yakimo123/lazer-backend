@@ -10,5 +10,7 @@ public class CreateLaserMachineRequest {
     @NotBlank
     private String name;
 
+    private String macAddress;
+
     private String description;
 }
