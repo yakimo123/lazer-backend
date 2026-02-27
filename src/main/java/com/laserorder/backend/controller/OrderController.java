@@ -31,17 +31,26 @@ public class OrderController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Page<OrderResponse>> getAll(
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         return ApiResponse.success(orderService.getAllOrders(pageable));
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<OrderResponse> getById(@PathVariable Long id) {
+        return ApiResponse.success(orderService.getOrderById(id));
+    }
+
     @GetMapping("/user/{userId}")
+    @PreAuthorize("hasRole('ADMIN') or @userSecurity.isOwner(authentication, #userId)")
     public ApiResponse<List<OrderResponse>> getByUser(@PathVariable Long userId) {
         return ApiResponse.success(orderService.getOrdersByUserId(userId));
     }
 
     @GetMapping("/phone/{phone}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<List<OrderResponse>> getByPhone(@PathVariable String phone) {
         return ApiResponse.success(orderService.getOrdersByCustomerPhone(phone));
     }

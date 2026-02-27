@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.laserorder.backend.dto.request.UpdatePrintPricingRequest;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -52,5 +53,39 @@ class PrintPricingServiceImpl implements PrintPricingService {
         return printPricingRepository.findAll().stream()
             .map(printPricingMapper::toResponse)
             .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public PrintPricingResponse updatePrintPricing(Long id, UpdatePrintPricingRequest request) {
+        log.info("Updating print pricing id={}", id);
+
+        PrintPricing pricing = printPricingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PrintPricing not found: " + id));
+
+        if (!materialRepository.existsById(request.getMaterialId())) {
+            throw new RuntimeException("Material not found: " + request.getMaterialId());
+        }
+        if (!laserMachineRepository.existsById(request.getLaserMachineId())) {
+            throw new RuntimeException("LaserMachine not found: " + request.getLaserMachineId());
+        }
+
+        pricing.setMaterial(materialRepository.getReferenceById(request.getMaterialId()));
+        pricing.setLaserMachine(laserMachineRepository.getReferenceById(request.getLaserMachineId()));
+        pricing.setSize(request.getSize());
+        pricing.setBasePrice(request.getBasePrice());
+
+        PrintPricing saved = printPricingRepository.save(pricing);
+        return printPricingMapper.toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public void deletePrintPricing(Long id) {
+        log.info("Deleting print pricing id={}", id);
+        if (!printPricingRepository.existsById(id)) {
+            throw new RuntimeException("PrintPricing not found: " + id);
+        }
+        printPricingRepository.deleteById(id);
     }
 }

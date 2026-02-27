@@ -12,9 +12,11 @@ public interface SvgPostProcessorService {
     /**
      * Reads the SVG file output by vtracer.
      * If viewBox is missing, injects one based on width/height attributes.
-     * This ensures svg2gcode can correctly scale the design to the target physical dimensions.
+     * Overwrites width and height attributes with physical dimensions (mm)
+     * so svg2gcode correctly scales the G-code output.
      *
      * @param svgPath the path to the SVG file to process (modified in place)
+     * @param dimensions the target physical dimensions (e.g. "500x500")
      */
-    void ensureViewBox(Path svgPath);
+    void ensurePhysicalDimensions(Path svgPath, String dimensions);
 }

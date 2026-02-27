@@ -12,6 +12,7 @@ public interface OrderService {
     Page<OrderResponse> getAllOrders(Pageable pageable);
     List<OrderResponse> getOrdersByUserId(Long userId);
     List<OrderResponse> getOrdersByCustomerPhone(String customerPhone);
+    OrderResponse getOrderById(Long id);
     OrderResponse approveOrder(Long id);
     OrderResponse rejectOrder(Long id, String reason);
 }
