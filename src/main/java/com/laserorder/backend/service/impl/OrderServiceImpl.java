@@ -96,6 +96,13 @@ class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public OrderResponse getOrderById(Long id) {
+        return orderRepository.findById(id)
+            .map(orderMapper::toResponse)
+            .orElseThrow(() -> new RuntimeException("Order not found: " + id));
+    }
+
+    @Override
     @Transactional
     public OrderResponse approveOrder(Long id) {
         log.info("Approving order {}", id);

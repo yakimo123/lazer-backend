@@ -29,4 +29,17 @@ public class PrintPricingController {
     public ApiResponse<List<PrintPricingResponse>> getAll() {
         return ApiResponse.success(printPricingService.getAllPrintPricing());
     }
+
+    @PutMapping("/{id}")
+    public ApiResponse<PrintPricingResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody com.laserorder.backend.dto.request.UpdatePrintPricingRequest request) {
+        return ApiResponse.success(printPricingService.updatePrintPricing(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        printPricingService.deletePrintPricing(id);
+    }
 }

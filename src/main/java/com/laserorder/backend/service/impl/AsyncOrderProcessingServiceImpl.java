@@ -80,19 +80,18 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
                 throw new RuntimeException("Failed to convert PNG to SVG via vtracer");
             }
 
-            // Step 1.5: Post-process SVG to inject viewBox if missing (vtracer doesn't always add it)
-            log.info("Post-processing SVG to ensure viewBox for order {}", orderId);
-            svgPostProcessorService.ensureViewBox(svgPath);
+            // Step 1.5: Post-process SVG to inject physical dimensions (vtracer outputs pixels)
+            String dimensions = order.getSize(); // e.g. "100x60"
+            log.info("Post-processing SVG to ensure physical dimensions for order {}", orderId);
+            svgPostProcessorService.ensurePhysicalDimensions(svgPath, dimensions);
 
             // Step 2: SVG -> G-code via svg2gcode (dimensions from order.size, e.g. "100x60")
-            String dimensions = order.getSize(); // e.g. "20x30" (mm)
-            String tolerance = computeTolerance(dimensions);
-            log.info("Converting SVG to Gcode for order {} with dimensions={} tolerance={}", orderId, dimensions, tolerance);
+            log.info("Converting SVG to Gcode for order {} with dimensions {}", orderId, dimensions);
             String[] svg2gcodeCmd = {
                 "svg2gcode",                 svgPath.toString(),
                 "--dimensions",              dimensions,
                 "--feedrate",                "1200",
-                "--tolerance",               tolerance,
+                "--tolerance",               "0.1",
                 "--on",                      "M4 S1000",
                 "--off",                     "M5",
                 "--end",                     "M5",
@@ -161,7 +160,9 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
         StringBuilder sb = new StringBuilder();
         while (matcher.find()) {
             double value = Double.parseDouble(matcher.group(1));
-            matcher.appendReplacement(sb, String.format("%.3f", value));
+            // WARNING: Must use Locale.US to force '.' decimal separator instead of ','
+            // GRBL firmware will crash with error:1 if it sees commas.
+            matcher.appendReplacement(sb, String.format(java.util.Locale.US, "%.3f", value));
         }
         matcher.appendTail(sb);
         Files.writeString(gcodePath, sb.toString());
@@ -183,31 +184,5 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
         String ext = path.substring(lastDot).toLowerCase();
         // Only trust known image extensions; otherwise fallback
         return ext.matches("\\.(png|jpg|jpeg|bmp|tiff|webp)") ? ext : ".png";
-    }
-
-    /**
-     * Computes svg2gcode --tolerance dynamically based on the order dimensions.
-     * Tolerance = 0.5% of the smaller side, clamped to [0.01, 0.1] mm.
-     *
-     * Examples:
-     *   "20x20" → min=20 → 0.10 → clamped to 0.05
-     *   "20x30" → min=20 → 0.10 → clamped to 0.05  (matches .bat feel)
-     *   "100x60" → min=60 → 0.30 → clamped to 0.10
-     *
-     * A smaller tolerance = more G-code points per mm = smoother curves.
-     */
-    private String computeTolerance(String dimensions) {
-        try {
-            String[] parts = dimensions.toLowerCase().split("x");
-            double w = Double.parseDouble(parts[0].trim());
-            double h = Double.parseDouble(parts[1].trim());
-            double minSide = Math.min(w, h);
-            double tol = minSide * 0.005; // 0.5%
-            tol = Math.max(0.01, Math.min(0.1, tol));
-            return String.format("%.3f", tol);
-        } catch (Exception e) {
-            log.warn("Cannot parse dimensions '{}' for tolerance computation, using 0.05", dimensions);
-            return "0.05";
-        }
     }
 }

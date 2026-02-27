@@ -4,7 +4,7 @@ import com.laserorder.backend.service.SvgPostProcessorService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,7 +36,7 @@ class SvgPostProcessorServiceImpl implements SvgPostProcessorService {
     );
 
     @Override
-    public void ensureViewBox(Path svgPath) {
+    public void ensurePhysicalDimensions(Path svgPath, String dimensions) {
         try {
             String svgContent = Files.readString(svgPath, StandardCharsets.UTF_8);
 
@@ -48,35 +48,42 @@ class SvgPostProcessorServiceImpl implements SvgPostProcessorService {
 
             String svgTag = svgTagMatcher.group(1);
 
-            // If viewBox already exists, nothing to do
-            if (VIEWBOX_PATTERN.matcher(svgTag).find()) {
-                log.info("SVG already has viewBox, skipping post-processing: {}", svgPath);
-                return;
-            }
-
-            // Extract width and height from the <svg> tag
+            // Extract original width and height (in pixels) from the <svg> tag
             Matcher widthMatcher = WIDTH_PATTERN.matcher(svgTag);
             Matcher heightMatcher = HEIGHT_PATTERN.matcher(svgTag);
 
             if (!widthMatcher.find() || !heightMatcher.find()) {
-                log.warn("Cannot find width/height in SVG tag, skipping viewBox injection: {}", svgPath);
+                log.warn("Cannot find width/height in SVG tag, skipping physical dimension injection: {}", svgPath);
                 return;
             }
 
-            String width = widthMatcher.group(1);
-            String height = heightMatcher.group(1);
+            String origWidth = widthMatcher.group(1);
+            String origHeight = heightMatcher.group(1);
 
-            // Inject viewBox="0 0 {width} {height}" right before the closing >
-            String viewBoxAttr = String.format(" viewBox=\"0 0 %s %s\"", width, height);
-            String fixedSvgTag = svgTag.replace(">", viewBoxAttr + ">");
+            String modifiedSvgTag = svgTag;
 
-            String fixedContent = svgContent.replace(svgTag, fixedSvgTag);
+            // If viewBox is missing, inject it using original pixel dimensions
+            if (!VIEWBOX_PATTERN.matcher(modifiedSvgTag).find()) {
+                String viewBoxAttr = String.format(" viewBox=\"0 0 %s %s\"", origWidth, origHeight);
+                modifiedSvgTag = modifiedSvgTag.replace(">", viewBoxAttr + ">");
+            }
+
+            // Parse target physical dimensions (e.g. "500x500")
+            String[] dimParts = dimensions.toLowerCase().split("x");
+            String targetW = dimParts[0].trim();
+            String targetH = dimParts[1].trim();
+
+            // Replace pixel width/height with physical width/height in mm
+            modifiedSvgTag = modifiedSvgTag.replaceFirst("width\\s*=\\s*\"[^\"]*\"", "width=\"" + targetW + "mm\"");
+            modifiedSvgTag = modifiedSvgTag.replaceFirst("height\\s*=\\s*\"[^\"]*\"", "height=\"" + targetH + "mm\"");
+
+            String fixedContent = svgContent.replace(svgTag, modifiedSvgTag);
             Files.writeString(svgPath, fixedContent, StandardCharsets.UTF_8);
 
-            log.info("Injected viewBox=\"0 0 {} {}\" into SVG: {}", width, height, svgPath);
+            log.info("Injected physical dimensions {}x{}mm into SVG: {}", targetW, targetH, svgPath);
 
-        } catch (IOException e) {
-            log.error("Failed to post-process SVG file: {}", e.getMessage(), e);
+        } catch (Exception e) {
+            log.error("Failed to post-process SVG physical dimensions: {}", e.getMessage(), e);
             throw new RuntimeException("SVG post-processing failed", e);
         }
     }
