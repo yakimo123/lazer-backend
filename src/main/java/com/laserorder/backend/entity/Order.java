@@ -2,6 +2,7 @@ package com.laserorder.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -50,6 +51,7 @@ public class Order {
         joinColumns = @JoinColumn(name = "order_id"),
         inverseJoinColumns = @JoinColumn(name = "image_id")
     )
+    @BatchSize(size = 30)  // gom N queries thành 1 IN query: WHERE order_id IN (...)
     @Builder.Default
     private Set<Image> images = new HashSet<>();
 
@@ -68,4 +70,8 @@ public class Order {
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    /** Thông số khắc laser được áp dụng cho đơn hàng này  */
+    @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)
+    private EngravingParameter engravingParameter;
 }

@@ -29,7 +29,7 @@ class VectorImageServiceImpl implements VectorImageService {
     private final GeminiService geminiService;
     private final ImageService imageService;
 
-    private static final String DEFAULT_PROMPT = "Transform this image into a vector-style illustration while preserving all details.";
+    private static final String DEFAULT_PROMPT = "";
 
     @Override
     public Mono<VectorImageResponse> processImage(MultipartFile file, Long userId, String prompt) {

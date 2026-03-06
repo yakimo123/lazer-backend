@@ -22,4 +22,5 @@ public class OrderResponse {
     private String rejectionReason;
     private String gcodeUrl;
     private LocalDateTime createdAt;
+    private EngravingParameterResponse engravingParameter;
 }
