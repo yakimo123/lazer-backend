@@ -13,4 +13,12 @@ public class MaterialResponse {
     private String color;
     private String description;
     private BigDecimal pricePerUnit;
+
+    // Mẫu thông số khắc mặc định
+    private Integer defaultPower;
+    private Integer defaultSpeed;
+    private Integer defaultDpi;
+    private Integer defaultPasses;
+    private String defaultMode;
 }
+

@@ -1,19 +1,39 @@
 package com.laserorder.backend.repository;
 
 import com.laserorder.backend.entity.Order;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
+
+    // JOIN FETCH user + engravingParameter trong cùng 1 query → tránh N+1
+    // KHÔNG JOIN images (collection) vì sẽ gây Hibernate pagination warning
+    // images được xử lý bằng @BatchSize trên Order.images
+    @Override
+    @EntityGraph(attributePaths = {"user", "engravingParameter"})
+    Page<Order> findAll(Pageable pageable);
+
+    @Override
+    @EntityGraph(attributePaths = {"user", "engravingParameter"})
+    Optional<Order> findById(Long id);
+
+    @EntityGraph(attributePaths = {"user", "engravingParameter"})
     List<Order> findByUserId(Long userId);
+
+    @EntityGraph(attributePaths = {"user", "engravingParameter"})
     List<Order> findByCustomerPhone(String customerPhone);
-    java.util.Optional<Order> findFirstByLaserMachineIdAndStatusOrderByCreatedAtAsc(Long laserMachineId, String status);
+
+    Optional<Order> findFirstByLaserMachineIdAndStatusOrderByCreatedAtAsc(Long laserMachineId, String status);
 
     @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.status = 'DONE'")
     BigDecimal calculateTotalRevenue();

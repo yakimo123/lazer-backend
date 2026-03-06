@@ -14,4 +14,11 @@ public class UpdateMaterialRequest {
 
     @DecimalMin("0.0")
     private BigDecimal pricePerUnit;
+
+    // Optional: cập nhật mẫu thông số khắc
+    private Integer defaultPower;
+    private Integer defaultSpeed;
+    private Integer defaultDpi;
+    private Integer defaultPasses;
+    private String defaultMode;
 }

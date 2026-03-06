@@ -1,9 +1,12 @@
 package com.laserorder.backend.service.impl;
 
 import com.laserorder.backend.dto.request.CreateOrderRequest;
+import com.laserorder.backend.dto.request.UpdateEngravingParameterRequest;
 import com.laserorder.backend.dto.response.OrderResponse;
 
+import com.laserorder.backend.entity.EngravingParameter;
 import com.laserorder.backend.entity.Image;
+import com.laserorder.backend.entity.Material;
 import com.laserorder.backend.entity.Order;
 import com.laserorder.backend.entity.PrintPricing;
 import com.laserorder.backend.mapper.OrderMapper;
@@ -31,6 +34,7 @@ class OrderServiceImpl implements OrderService {
     private final UserRepository userRepository;
     private final ImageRepository imageRepository;
     private final PrintPricingRepository printPricingRepository;
+    private final EngravingParameterRepository engravingParameterRepository;
     private final OrderMapper orderMapper;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -71,6 +75,25 @@ class OrderServiceImpl implements OrderService {
 
         Order savedOrder = orderRepository.save(order);
         log.info("Order {} created with status PENDING, totalAmount={}. Awaiting admin approval.", savedOrder.getId(), pricing.getBasePrice());
+
+        // Tự động tạo EngravingParameter từ template của Material
+        Material material = pricing.getMaterial();
+        if (material.getDefaultPower() != null) {
+            EngravingParameter params = EngravingParameter.builder()
+                .order(savedOrder)
+                .power(material.getDefaultPower())
+                .speed(material.getDefaultSpeed())
+                .dpi(material.getDefaultDpi())
+                .passes(material.getDefaultPasses())
+                .mode(material.getDefaultMode())
+                .build();
+            engravingParameterRepository.save(params);
+            savedOrder.setEngravingParameter(params);
+            log.info("EngravingParameter auto-created from Material template for order {}", savedOrder.getId());
+        } else {
+            log.warn("Material '{}' has no default engraving template. EngravingParameter not created for order {}.",
+                material.getName(), savedOrder.getId());
+        }
 
         return orderMapper.toResponse(savedOrder);
     }
@@ -141,5 +164,37 @@ class OrderServiceImpl implements OrderService {
         Order savedOrder = orderRepository.save(order);
 
         return orderMapper.toResponse(savedOrder);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse updateEngravingParameters(Long orderId, UpdateEngravingParameterRequest request) {
+        log.info("Updating engraving parameters for order {}", orderId);
+
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found: " + orderId));
+
+        if (!"PENDING".equals(order.getStatus())) {
+            throw new RuntimeException(
+                "Chỉ có thể cập nhật thông số khắc khi đơn hàng đang chờ duyệt (PENDING). Trạng thái hiện tại: " + order.getStatus()
+            );
+        }
+
+        EngravingParameter params = engravingParameterRepository.findByOrderId(orderId)
+            .orElseGet(() -> EngravingParameter.builder().order(order).build());
+
+        params.setPower(request.getPower());
+        params.setSpeed(request.getSpeed());
+        params.setDpi(request.getDpi());
+        params.setPasses(request.getPasses());
+        params.setMode(request.getMode());
+
+        EngravingParameter saved = engravingParameterRepository.save(params);
+        order.setEngravingParameter(saved);
+
+        log.info("EngravingParameter updated for order {}: power={}, speed={}, dpi={}, passes={}, mode={}",
+            orderId, request.getPower(), request.getSpeed(), request.getDpi(), request.getPasses(), request.getMode());
+
+        return orderMapper.toResponse(order);
     }
 }

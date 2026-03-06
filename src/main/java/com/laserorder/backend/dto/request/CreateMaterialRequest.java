@@ -21,4 +21,11 @@ public class CreateMaterialRequest {
     @NotNull
     @DecimalMin("0.0")
     private BigDecimal pricePerUnit;
+
+    // Optional: mẫu thông số khắc mặc định cho loại vật liệu này
+    private Integer defaultPower;
+    private Integer defaultSpeed;
+    private Integer defaultDpi;
+    private Integer defaultPasses;
+    private String defaultMode;
 }

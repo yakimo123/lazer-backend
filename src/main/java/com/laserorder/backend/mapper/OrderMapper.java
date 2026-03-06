@@ -1,7 +1,9 @@
 package com.laserorder.backend.mapper;
 
+import com.laserorder.backend.dto.response.EngravingParameterResponse;
 import com.laserorder.backend.dto.response.OrderResponse;
 import com.laserorder.backend.dto.response.UserResponse;
+import com.laserorder.backend.entity.EngravingParameter;
 import com.laserorder.backend.entity.Image;
 import com.laserorder.backend.entity.Order;
 import com.laserorder.backend.entity.User;
@@ -18,6 +20,7 @@ public interface OrderMapper {
     @Mapping(target = "guestName", source = "customerName")
     @Mapping(target = "guestPhone", source = "customerPhone")
     @Mapping(target = "imagePath", source = "images", qualifiedByName = "mapFirstImagePath")
+    @Mapping(target = "engravingParameter", source = "engravingParameter", qualifiedByName = "mapEngravingParameter")
     OrderResponse toResponse(Order order);
 
     @Named("mapUser")
@@ -36,5 +39,17 @@ public interface OrderMapper {
     default String mapFirstImagePath(Set<Image> images) {
         if (images == null || images.isEmpty()) return null;
         return images.iterator().next().getFilePath();
+    }
+
+    @Named("mapEngravingParameter")
+    default EngravingParameterResponse mapEngravingParameter(EngravingParameter param) {
+        if (param == null) return null;
+        return EngravingParameterResponse.builder()
+            .power(param.getPower())
+            .speed(param.getSpeed())
+            .dpi(param.getDpi())
+            .passes(param.getPasses())
+            .mode(param.getMode())
+            .build();
     }
 }

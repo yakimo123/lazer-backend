@@ -16,9 +16,9 @@ public class EngravingParameter {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
-    private int power;
-    private int speed;
-    private int dpi;
-    private int passes;
+    private Integer power;
+    private Integer speed;
+    private Integer dpi;
+    private Integer passes;
     private String mode;
 }

@@ -2,6 +2,7 @@ package com.laserorder.backend.controller;
 
 import com.laserorder.backend.dto.request.CreateOrderRequest;
 import com.laserorder.backend.dto.request.RejectOrderRequest;
+import com.laserorder.backend.dto.request.UpdateEngravingParameterRequest;
 import com.laserorder.backend.dto.ApiResponse;
 import com.laserorder.backend.dto.response.OrderResponse;
 import com.laserorder.backend.service.OrderService;
@@ -67,5 +68,13 @@ public class OrderController {
             @PathVariable Long id, 
             @Valid @RequestBody RejectOrderRequest request) {
         return ApiResponse.success(orderService.rejectOrder(id, request.getReason()));
+    }
+
+    @PatchMapping("/{id}/engraving-parameters")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<OrderResponse> updateEngravingParameters(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateEngravingParameterRequest request) {
+        return ApiResponse.success(orderService.updateEngravingParameters(id, request));
     }
 }

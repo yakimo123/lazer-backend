@@ -1,7 +1,9 @@
 package com.laserorder.backend.service.impl;
 
+import com.laserorder.backend.entity.EngravingParameter;
 import com.laserorder.backend.entity.Image;
 import com.laserorder.backend.entity.Order;
+import com.laserorder.backend.repository.EngravingParameterRepository;
 import com.laserorder.backend.repository.OrderRepository;
 import com.laserorder.backend.service.AsyncOrderProcessingService;
 import com.laserorder.backend.service.CommandExecuteService;
@@ -28,10 +30,15 @@ import java.util.regex.Pattern;
 class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
 
     private final OrderRepository orderRepository;
+    private final EngravingParameterRepository engravingParameterRepository;
     private final R2StorageService r2StorageService;
     private final CommandExecuteService commandExecuteService;
     private final MqttService mqttService;
     private final SvgPostProcessorService svgPostProcessorService;
+
+    // Giá trị fallback an toàn khi Order chưa có EngravingParameter
+    private static final int DEFAULT_FEEDRATE = 1200;  // mm/min
+    private static final int DEFAULT_POWER    = 50;    // 50% → S500
 
     @Override
     @Transactional
@@ -85,14 +92,32 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
             log.info("Post-processing SVG to ensure physical dimensions for order {}", orderId);
             svgPostProcessorService.ensurePhysicalDimensions(svgPath, dimensions);
 
-            // Step 2: SVG -> G-code via svg2gcode (dimensions from order.size, e.g. "100x60")
+            // Step 2: SVG → G-code via svg2gcode
+            // Lấy thông số từ EngravingParameter của Order
+            EngravingParameter engParams = engravingParameterRepository.findByOrderId(orderId).orElse(null);
+
+            int feedrate;
+            int spindleSpeed; // S-value: GRBL range 0–1000
+
+            if (engParams != null && engParams.getSpeed() != null && engParams.getPower() != null) {
+                feedrate     = engParams.getSpeed();
+                spindleSpeed = engParams.getPower() * 10; // power 80% → S800
+                log.info("Order {} — using EngravingParameter: speed={}mm/min, power={}% (S{})",
+                    orderId, feedrate, engParams.getPower(), spindleSpeed);
+            } else {
+                feedrate     = DEFAULT_FEEDRATE;
+                spindleSpeed = DEFAULT_POWER * 10;
+                log.warn("Order {} has no EngravingParameter. Using fallback: feedrate={}, spindleSpeed=S{}",
+                    orderId, feedrate, spindleSpeed);
+            }
+
             log.info("Converting SVG to Gcode for order {} with dimensions {}", orderId, dimensions);
             String[] svg2gcodeCmd = {
                 "svg2gcode",                 svgPath.toString(),
                 "--dimensions",              dimensions,
-                "--feedrate",                "1200",
+                "--feedrate",                String.valueOf(feedrate),
                 "--tolerance",               "0.1",
-                "--on",                      "M4 S1000",
+                "--on",                      "M4 S" + spindleSpeed,
                 "--off",                     "M5",
                 "--end",                     "M5",
                 "--circular-interpolation",  "false",
