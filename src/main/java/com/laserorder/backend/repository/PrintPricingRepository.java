@@ -9,4 +9,8 @@ import java.util.Optional;
 @Repository
 public interface PrintPricingRepository extends JpaRepository<PrintPricing, Long> {
     Optional<PrintPricing> findByMaterialIdAndSizeAndLaserMachineId(Long materialId, String size, Long laserMachineId);
+    
+    java.util.List<PrintPricing> findByMaterialIdAndLaserMachineId(Long materialId, Long laserMachineId);
+    
+    java.util.List<PrintPricing> findByMaterialId(Long materialId);
 }

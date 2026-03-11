@@ -20,7 +20,11 @@ public class GeminiProperties {
      * Base prompt appended to all image generation requests.
      * Ensures consistent vector line art style output.
      */
-    private String basePrompt = "Minimalist black and white line art. " +
-        "Vector style, white background, no shading, no gradients, " +
-        "no gray scales, thin black outlines only, coloring book style, less detail.";
+    private String basePrompt = "Convert this image to black line art for laser engraving. " +
+            "White background (#FFFFFF), black lines (#000000) only. " +
+            "Extract main outlines and important structural details. " +
+            "Remove all: colors, gradients, shading, textures, backgrounds. " +
+            "Keep lines thick enough to engrave (minimum 0.3mm equivalent). " +
+            "Do NOT add new details. Do NOT over-simplify main shapes. " +
+            "Output: pure B&W PNG, laser engraving ready.";
 }
