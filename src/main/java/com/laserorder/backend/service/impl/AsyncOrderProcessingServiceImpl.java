@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
+public class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
 
     private final OrderRepository orderRepository;
     private final EngravingParameterRepository engravingParameterRepository;
@@ -71,19 +71,8 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
 
             // Step 1: PNG -> SVG via vtracer
             log.info("Converting PNG to SVG for order {}", orderId);
-            String[] vtracerCmd = {
-                "vtracer",
-                "--input",             pngPath.toString(),
-                "--output",            svgPath.toString(),
-                "--colormode",         "bw",
-                "--preset",            "bw",
-                "--mode",              "spline",
-                "--filter_speckle",    "10",
-                "--corner_threshold",  "60",
-                "--path_precision",    "3"
-            };
-            boolean vtracerSuccess = commandExecuteService.executeCommand(vtracerCmd, null, 60);
-            if (!vtracerSuccess) {
+            byte[] svgBytes = convertPngToSvg(pngPath, svgPath);
+            if (svgBytes == null) {
                 throw new RuntimeException("Failed to convert PNG to SVG via vtracer");
             }
 
@@ -169,7 +158,8 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
         }
     }
 
-    private byte[] downloadFromUrl(String url) throws Exception {
+    @Override
+    public byte[] downloadFromUrl(String url) throws Exception {
         try (InputStream in = URI.create(url).toURL().openStream()) {
             return in.readAllBytes();
         }
@@ -211,5 +201,29 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
         String ext = path.substring(lastDot).toLowerCase();
         // Only trust known image extensions; otherwise fallback
         return ext.matches("\\.(png|jpg|jpeg|bmp|tiff|webp)") ? ext : ".png";
+    }
+    @Override
+    public byte[] convertPngToSvg(Path pngPath, Path svgPath) {
+        log.info("Executing vtracer: {} -> {}", pngPath, svgPath);
+        String[] vtracerCmd = {
+            "vtracer",
+            "--input",             pngPath.toString(),
+            "--output",            svgPath.toString(),
+            "--colormode",         "bw",
+            "--preset",            "bw",
+            "--mode",              "spline",
+            "--filter_speckle",    "10",
+            "--corner_threshold",  "60",
+            "--path_precision",    "3"
+        };
+        boolean success = commandExecuteService.executeCommand(vtracerCmd, null, 60);
+        if (success) {
+            try {
+                return Files.readAllBytes(svgPath);
+            } catch (IOException e) {
+                log.error("Failed to read generated SVG file: {}", e.getMessage());
+            }
+        }
+        return null;
     }
 }
