@@ -43,11 +43,10 @@ public class PaymentController {
     public ResponseEntity<?> paymentReturn(@RequestParam Map<String,String> params){
 
         String responseCode = params.get("vnp_ResponseCode");
-
         if("00".equals(responseCode)){
-            return ResponseEntity.ok("Thanh toán thành công");
+            return ResponseEntity.ok().body("00");
         }
 
-        return ResponseEntity.badRequest().body("Thanh toán thất bại");
+        return ResponseEntity.badRequest().body("Payment failed");
     }
 }
