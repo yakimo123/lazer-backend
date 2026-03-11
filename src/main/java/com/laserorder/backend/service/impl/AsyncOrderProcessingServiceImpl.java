@@ -115,11 +115,13 @@ class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingService {
             String[] svg2gcodeCmd = {
                 "svg2gcode",                 svgPath.toString(),
                 "--dimensions",              dimensions,
+                "--origin",                  "10,10",
                 "--feedrate",                String.valueOf(feedrate),
                 "--tolerance",               "0.1",
                 "--on",                      "M4 S" + spindleSpeed,
                 "--off",                     "M5",
-                "--end",                     "M5",
+                "--begin",                   "G21;G90",
+                "--end",                     "M5;G0 X0 Y0",
                 "--circular-interpolation",  "false",
                 "--newline-before-comment",  "true",
                 "--out",                     gcodePath.toString()
