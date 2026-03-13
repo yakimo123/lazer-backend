@@ -1,0 +1,5186 @@
+Lazer Order API
+ v0.0.1
+OAS 3.1
+/v3/api-docs
+Backend API for Lazer Order Application
+
+Apache 2.0
+Servers
+
+http://localhost:8080 - Generated server url
+
+Authorize
+Vector Image
+AI-powered image processing endpoints
+
+
+
+POST
+/api/v1/vector-images/process
+Process image with AI
+
+
+Uploads an image, processes it with Gemini AI based on the prompt, saves the result, and returns the URL
+
+Parameters
+Try it out
+Name	Description
+userId *
+integer($int64)
+(query)
+User ID who owns this image
+
+userId
+prompt
+string
+(query)
+Prompt describing how to process the image
+
+prompt
+Request body
+
+multipart/form-data
+file *
+string($binary)
+Image file to process (jpg, png, gif, webp - max 10MB)
+
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "imageId": 0,
+    "originalFileName": "string",
+    "processedFilePath": "string",
+    "publicUrl": "string",
+    "imageType": "string",
+    "userId": 0,
+    "aiDescription": "string",
+    "createdAt": "2026-03-11T04:36:15.375Z"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+Image
+Image management endpoints
+
+
+
+POST
+/api/v1/images
+Create image metadata
+
+
+Creates image record with provided file path (no actual file upload)
+
+Parameters
+Cancel
+No parameters
+
+Request body
+
+application/json
+Edit Value
+Schema
+{
+  "userId": 0,
+  "filePath": "string",
+  "imageType": "string"
+}
+Execute
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "userId": 0,
+    "filePath": "string",
+    "imageType": "string",
+    "createdAt": "2026-03-11T04:36:15.384Z"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+POST
+/api/v1/images/upload
+Upload image file
+
+
+Uploads image file to Cloudflare R2 storage and creates database record
+
+Parameters
+Cancel
+Reset
+Name	Description
+userId *
+integer($int64)
+(query)
+User ID who owns this image
+
+userId
+imageType
+string
+(query)
+Type of image (e.g., 'original', 'processed')
+
+imageType
+Request body
+
+multipart/form-data
+file *
+string($binary)
+Image file to upload (jpg, png, gif, webp - max 10MB)
+
+Không có tệp nào được chọn
+Execute
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "userId": 0,
+    "filePath": "string",
+    "imageType": "string",
+    "createdAt": "2026-03-11T04:36:15.393Z"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/images/user/{userId}
+Get images by user
+
+
+Returns all images owned by a specific user
+
+Parameters
+Try it out
+Name	Description
+userId *
+integer($int64)
+(path)
+userId
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": [
+    {
+      "id": 0,
+      "userId": 0,
+      "filePath": "string",
+      "imageType": "string",
+      "createdAt": "2026-03-11T04:36:15.404Z"
+    }
+  ]
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+print-pricing-controller
+
+
+PUT
+/api/v1/print-pricing/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "materialId": 0,
+  "size": "string",
+  "laserMachineId": 0,
+  "basePrice": 0
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "material": {
+      "id": 0,
+      "name": "string",
+      "color": "string",
+      "description": "string",
+      "pricePerUnit": 0,
+      "defaultPower": 0,
+      "defaultSpeed": 0,
+      "defaultDpi": 0,
+      "defaultPasses": 0,
+      "defaultMode": "string"
+    },
+    "laserMachine": {
+      "id": 0,
+      "name": "string",
+      "macAddress": "string",
+      "description": "string",
+      "status": "string"
+    },
+    "size": "string",
+    "basePrice": 0
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+DELETE
+/api/v1/print-pricing/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Responses
+Code	Description	Links
+204
+No Content
+
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/print-pricing
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": [
+    {
+      "id": 0,
+      "material": {
+        "id": 0,
+        "name": "string",
+        "color": "string",
+        "description": "string",
+        "pricePerUnit": 0,
+        "defaultPower": 0,
+        "defaultSpeed": 0,
+        "defaultDpi": 0,
+        "defaultPasses": 0,
+        "defaultMode": "string"
+      },
+      "laserMachine": {
+        "id": 0,
+        "name": "string",
+        "macAddress": "string",
+        "description": "string",
+        "status": "string"
+      },
+      "size": "string",
+      "basePrice": 0
+    }
+  ]
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+POST
+/api/v1/print-pricing
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "materialId": 0,
+  "size": "string",
+  "laserMachineId": 0,
+  "basePrice": 0
+}
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "material": {
+      "id": 0,
+      "name": "string",
+      "color": "string",
+      "description": "string",
+      "pricePerUnit": 0,
+      "defaultPower": 0,
+      "defaultSpeed": 0,
+      "defaultDpi": 0,
+      "defaultPasses": 0,
+      "defaultMode": "string"
+    },
+    "laserMachine": {
+      "id": 0,
+      "name": "string",
+      "macAddress": "string",
+      "description": "string",
+      "status": "string"
+    },
+    "size": "string",
+    "basePrice": 0
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+order-controller
+
+
+PUT
+/api/v1/orders/{id}/reject
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "reason": "string"
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "user": {
+      "id": 0,
+      "email": "string",
+      "balance": 0,
+      "role": "string",
+      "createdAt": "2026-03-11T04:36:15.442Z"
+    },
+    "guestName": "string",
+    "guestPhone": "string",
+    "shippingAddress": "string",
+    "size": "string",
+    "imagePath": "string",
+    "status": "string",
+    "totalAmount": 0,
+    "rejectionReason": "string",
+    "gcodeUrl": "string",
+    "createdAt": "2026-03-11T04:36:15.442Z",
+    "engravingParameter": {
+      "power": 0,
+      "speed": 0,
+      "dpi": 0,
+      "passes": 0,
+      "mode": "string"
+    }
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+PUT
+/api/v1/orders/{id}/approve
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "user": {
+      "id": 0,
+      "email": "string",
+      "balance": 0,
+      "role": "string",
+      "createdAt": "2026-03-11T04:36:15.450Z"
+    },
+    "guestName": "string",
+    "guestPhone": "string",
+    "shippingAddress": "string",
+    "size": "string",
+    "imagePath": "string",
+    "status": "string",
+    "totalAmount": 0,
+    "rejectionReason": "string",
+    "gcodeUrl": "string",
+    "createdAt": "2026-03-11T04:36:15.450Z",
+    "engravingParameter": {
+      "power": 0,
+      "speed": 0,
+      "dpi": 0,
+      "passes": 0,
+      "mode": "string"
+    }
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/orders
+
+
+Parameters
+Try it out
+Name	Description
+pageable *
+object
+(query)
+Example Value
+Schema
+{
+  "page": 0,
+  "size": 1,
+  "sort": [
+    "string"
+  ]
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "totalElements": 0,
+    "totalPages": 0,
+    "size": 0,
+    "content": [
+      {
+        "id": 0,
+        "user": {
+          "id": 0,
+          "email": "string",
+          "balance": 0,
+          "role": "string",
+          "createdAt": "2026-03-11T04:36:15.459Z"
+        },
+        "guestName": "string",
+        "guestPhone": "string",
+        "shippingAddress": "string",
+        "size": "string",
+        "imagePath": "string",
+        "status": "string",
+        "totalAmount": 0,
+        "rejectionReason": "string",
+        "gcodeUrl": "string",
+        "createdAt": "2026-03-11T04:36:15.459Z",
+        "engravingParameter": {
+          "power": 0,
+          "speed": 0,
+          "dpi": 0,
+          "passes": 0,
+          "mode": "string"
+        }
+      }
+    ],
+    "number": 0,
+    "first": true,
+    "last": true,
+    "numberOfElements": 0,
+    "sort": {
+      "empty": true,
+      "sorted": true,
+      "unsorted": true
+    },
+    "pageable": {
+      "offset": 0,
+      "sort": {
+        "empty": true,
+        "sorted": true,
+        "unsorted": true
+      },
+      "paged": true,
+      "pageNumber": 0,
+      "pageSize": 0,
+      "unpaged": true
+    },
+    "empty": true
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+POST
+/api/v1/orders
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "userId": 0,
+  "customerName": "string",
+  "customerPhone": "string",
+  "shippingAddress": "string",
+  "printPricingId": 0,
+  "imageId": 0
+}
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "user": {
+      "id": 0,
+      "email": "string",
+      "balance": 0,
+      "role": "string",
+      "createdAt": "2026-03-11T04:36:15.468Z"
+    },
+    "guestName": "string",
+    "guestPhone": "string",
+    "shippingAddress": "string",
+    "size": "string",
+    "imagePath": "string",
+    "status": "string",
+    "totalAmount": 0,
+    "rejectionReason": "string",
+    "gcodeUrl": "string",
+    "createdAt": "2026-03-11T04:36:15.468Z",
+    "engravingParameter": {
+      "power": 0,
+      "speed": 0,
+      "dpi": 0,
+      "passes": 0,
+      "mode": "string"
+    }
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+PATCH
+/api/v1/orders/{id}/engraving-parameters
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "power": 1,
+  "speed": 1,
+  "dpi": 1,
+  "passes": 1,
+  "mode": "string"
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "user": {
+      "id": 0,
+      "email": "string",
+      "balance": 0,
+      "role": "string",
+      "createdAt": "2026-03-11T04:36:15.477Z"
+    },
+    "guestName": "string",
+    "guestPhone": "string",
+    "shippingAddress": "string",
+    "size": "string",
+    "imagePath": "string",
+    "status": "string",
+    "totalAmount": 0,
+    "rejectionReason": "string",
+    "gcodeUrl": "string",
+    "createdAt": "2026-03-11T04:36:15.477Z",
+    "engravingParameter": {
+      "power": 0,
+      "speed": 0,
+      "dpi": 0,
+      "passes": 0,
+      "mode": "string"
+    }
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/orders/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "user": {
+      "id": 0,
+      "email": "string",
+      "balance": 0,
+      "role": "string",
+      "createdAt": "2026-03-11T04:36:15.489Z"
+    },
+    "guestName": "string",
+    "guestPhone": "string",
+    "shippingAddress": "string",
+    "size": "string",
+    "imagePath": "string",
+    "status": "string",
+    "totalAmount": 0,
+    "rejectionReason": "string",
+    "gcodeUrl": "string",
+    "createdAt": "2026-03-11T04:36:15.489Z",
+    "engravingParameter": {
+      "power": 0,
+      "speed": 0,
+      "dpi": 0,
+      "passes": 0,
+      "mode": "string"
+    }
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/orders/user/{userId}
+
+
+Parameters
+Try it out
+Name	Description
+userId *
+integer($int64)
+(path)
+userId
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": [
+    {
+      "id": 0,
+      "user": {
+        "id": 0,
+        "email": "string",
+        "balance": 0,
+        "role": "string",
+        "createdAt": "2026-03-11T04:36:15.496Z"
+      },
+      "guestName": "string",
+      "guestPhone": "string",
+      "shippingAddress": "string",
+      "size": "string",
+      "imagePath": "string",
+      "status": "string",
+      "totalAmount": 0,
+      "rejectionReason": "string",
+      "gcodeUrl": "string",
+      "createdAt": "2026-03-11T04:36:15.496Z",
+      "engravingParameter": {
+        "power": 0,
+        "speed": 0,
+        "dpi": 0,
+        "passes": 0,
+        "mode": "string"
+      }
+    }
+  ]
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/orders/phone/{phone}
+
+
+Parameters
+Try it out
+Name	Description
+phone *
+string
+(path)
+phone
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": [
+    {
+      "id": 0,
+      "user": {
+        "id": 0,
+        "email": "string",
+        "balance": 0,
+        "role": "string",
+        "createdAt": "2026-03-11T04:36:15.503Z"
+      },
+      "guestName": "string",
+      "guestPhone": "string",
+      "shippingAddress": "string",
+      "size": "string",
+      "imagePath": "string",
+      "status": "string",
+      "totalAmount": 0,
+      "rejectionReason": "string",
+      "gcodeUrl": "string",
+      "createdAt": "2026-03-11T04:36:15.503Z",
+      "engravingParameter": {
+        "power": 0,
+        "speed": 0,
+        "dpi": 0,
+        "passes": 0,
+        "mode": "string"
+      }
+    }
+  ]
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+material-controller
+
+
+PUT
+/api/v1/materials/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "name": "string",
+  "color": "string",
+  "description": "string",
+  "pricePerUnit": 0,
+  "defaultPower": 0,
+  "defaultSpeed": 0,
+  "defaultDpi": 0,
+  "defaultPasses": 0,
+  "defaultMode": "string"
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "name": "string",
+    "color": "string",
+    "description": "string",
+    "pricePerUnit": 0,
+    "defaultPower": 0,
+    "defaultSpeed": 0,
+    "defaultDpi": 0,
+    "defaultPasses": 0,
+    "defaultMode": "string"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+DELETE
+/api/v1/materials/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Responses
+Code	Description	Links
+204
+No Content
+
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/materials
+
+
+Parameters
+Try it out
+Name	Description
+pageable *
+object
+(query)
+Example Value
+Schema
+{
+  "page": 0,
+  "size": 1,
+  "sort": [
+    "string"
+  ]
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "totalElements": 0,
+    "totalPages": 0,
+    "size": 0,
+    "content": [
+      {
+        "id": 0,
+        "name": "string",
+        "color": "string",
+        "description": "string",
+        "pricePerUnit": 0,
+        "defaultPower": 0,
+        "defaultSpeed": 0,
+        "defaultDpi": 0,
+        "defaultPasses": 0,
+        "defaultMode": "string"
+      }
+    ],
+    "number": 0,
+    "first": true,
+    "last": true,
+    "numberOfElements": 0,
+    "sort": {
+      "empty": true,
+      "sorted": true,
+      "unsorted": true
+    },
+    "pageable": {
+      "offset": 0,
+      "sort": {
+        "empty": true,
+        "sorted": true,
+        "unsorted": true
+      },
+      "paged": true,
+      "pageNumber": 0,
+      "pageSize": 0,
+      "unpaged": true
+    },
+    "empty": true
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+POST
+/api/v1/materials
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "name": "string",
+  "color": "string",
+  "description": "string",
+  "pricePerUnit": 0,
+  "defaultPower": 0,
+  "defaultSpeed": 0,
+  "defaultDpi": 0,
+  "defaultPasses": 0,
+  "defaultMode": "string"
+}
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "name": "string",
+    "color": "string",
+    "description": "string",
+    "pricePerUnit": 0,
+    "defaultPower": 0,
+    "defaultSpeed": 0,
+    "defaultDpi": 0,
+    "defaultPasses": 0,
+    "defaultMode": "string"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+laser-machine-controller
+
+
+GET
+/api/v1/laser-machines/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "name": "string",
+    "macAddress": "string",
+    "description": "string",
+    "status": "string"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+PUT
+/api/v1/laser-machines/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "name": "string",
+  "macAddress": "string",
+  "description": "string"
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "name": "string",
+    "macAddress": "string",
+    "description": "string",
+    "status": "string"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+DELETE
+/api/v1/laser-machines/{id}
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Responses
+Code	Description	Links
+204
+No Content
+
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/laser-machines
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": [
+    {
+      "id": 0,
+      "name": "string",
+      "macAddress": "string",
+      "description": "string",
+      "status": "string"
+    }
+  ]
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+POST
+/api/v1/laser-machines
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "name": "string",
+  "macAddress": "string",
+  "description": "string"
+}
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "name": "string",
+    "macAddress": "string",
+    "description": "string",
+    "status": "string"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+PATCH
+/api/v1/laser-machines/{id}/status
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int64)
+(path)
+id
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "status": "BUSY"
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "name": "string",
+    "macAddress": "string",
+    "description": "string",
+    "status": "string"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+payment-controller
+
+
+POST
+/api/v1/payments
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "orderId": 0,
+  "paymentMethodId": 0,
+  "amount": 0
+}
+Responses
+Code	Description	Links
+201
+Created
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "orderId": 0,
+    "paymentMethodName": "string",
+    "amount": 0,
+    "status": "string",
+    "createdAt": "2026-03-11T04:36:15.588Z"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/payments/order/{orderId}
+
+
+Parameters
+Try it out
+Name	Description
+orderId *
+integer($int64)
+(path)
+orderId
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": [
+    {
+      "id": 0,
+      "orderId": 0,
+      "paymentMethodName": "string",
+      "amount": 0,
+      "status": "string",
+      "createdAt": "2026-03-11T04:36:15.595Z"
+    }
+  ]
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+auth-controller
+
+
+POST
+/api/v1/auth/register
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "email": "user@example.com",
+  "password": "string"
+}
+Responses
+Curl
+
+curl -X 'POST' \
+  'http://localhost:8080/api/v1/auth/register' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "email": "admin1@email.com",
+  "password": "admin123"
+}'
+Request URL
+http://localhost:8080/api/v1/auth/register
+Server response
+Code	Details
+200
+Response body
+Download
+{
+  "success": true,
+  "message": "User registered successfully",
+  "data": {
+    "userId": 7,
+    "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbjFAZW1haWwuY29tIiwiaWF0IjoxNzczMjAzNDk4LCJleHAiOjE3NzMyODk4OTh9.WypeMC2HjZ5u-xxbKgd8iJTXkq4jtV0mTbtRAz7oB5XQHfYqnpb5wxagfU5LQON6yp_44cU8RHLpdvxRXkJCSw",
+    "role": "USER"
+  }
+}
+Response headers
+ cache-control: no-cache,no-store,max-age=0,must-revalidate
+ connection: keep-alive
+ content-type: application/json
+ date: Wed,11 Mar 2026 04:31:38 GMT
+ expires: 0
+ keep-alive: timeout=60
+ pragma: no-cache
+ transfer-encoding: chunked
+ vary: Origin,Access-Control-Request-Method,Access-Control-Request-Headers
+ x-content-type-options: nosniff
+ x-frame-options: DENY
+ x-xss-protection: 0
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "userId": 0,
+    "token": "string",
+    "role": "ADMIN"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+POST
+/api/v1/auth/login
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "email": "user@example.com",
+  "password": "string"
+}
+Responses
+Curl
+
+curl -X 'POST' \
+  'http://localhost:8080/api/v1/auth/login' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "email": "admin1@email.com",
+  "password": "admin123"
+}'
+Request URL
+http://localhost:8080/api/v1/auth/login
+Server response
+Code	Details
+200
+Response body
+Download
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "userId": 7,
+    "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbjFAZW1haWwuY29tIiwiaWF0IjoxNzczMjAzNTUxLCJleHAiOjE3NzMyODk5NTF9._GXvhD870_2qwjjqtMExzleFTIPnPTE6gy4IGCBkft9kWrWJX4aMYYmz-R1I8AeQAmxoMdybbbeH-hdl22-VDw",
+    "role": "ADMIN"
+  }
+}
+Response headers
+ cache-control: no-cache,no-store,max-age=0,must-revalidate
+ connection: keep-alive
+ content-type: application/json
+ date: Wed,11 Mar 2026 04:32:31 GMT
+ expires: 0
+ keep-alive: timeout=60
+ pragma: no-cache
+ transfer-encoding: chunked
+ vary: Origin,Access-Control-Request-Method,Access-Control-Request-Headers
+ x-content-type-options: nosniff
+ x-frame-options: DENY
+ x-xss-protection: 0
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "userId": 0,
+    "token": "string",
+    "role": "ADMIN"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+user-controller
+
+
+POST
+/api/user/topup
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "amount": 0.01,
+  "description": "string"
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "type": "DEPOSIT",
+    "amount": 0,
+    "balanceBefore": 0,
+    "balanceAfter": 0,
+    "description": "string",
+    "createdAt": "2026-03-11T04:36:15.621Z"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+POST
+/api/user/pay
+
+
+Parameters
+Try it out
+No parameters
+
+Request body
+
+application/json
+Example Value
+Schema
+{
+  "amount": 0.01,
+  "description": "string"
+}
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "type": "DEPOSIT",
+    "amount": 0,
+    "balanceBefore": 0,
+    "balanceAfter": 0,
+    "description": "string",
+    "createdAt": "2026-03-11T04:36:15.629Z"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/user/transactions
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": [
+    {
+      "id": 0,
+      "type": "DEPOSIT",
+      "amount": 0,
+      "balanceBefore": 0,
+      "balanceAfter": 0,
+      "description": "string",
+      "createdAt": "2026-03-11T04:36:15.635Z"
+    }
+  ]
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/user/profile
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/user/orders
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/user/balance
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "balance": 0,
+    "email": "string"
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+admin-controller
+
+
+GET
+/api/v1/admin/users
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/admin/dashboard
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
+GET
+/api/v1/admin/dashboard/stats
+
+
+Parameters
+Try it out
+No parameters
+
+Responses
+Code	Description	Links
+200
+OK
+
+Media type
+
+*/*
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "totalRevenue": 0,
+    "totalOrders": 0,
+    "totalUsers": 0,
+    "conversionRate": 0,
+    "revenueByMonth": [
+      {
+        "month": "string",
+        "revenue": 0,
+        "orders": 0
+      }
+    ],
+    "userGrowth": [
+      {
+        "month": "string",
+        "users": 0
+      }
+    ],
+    "ordersByStatus": [
+      {
+        "status": "string",
+        "count": 0
+      }
+    ],
+    "topProducts": [
+      {
+        "name": "string",
+        "orders": 0,
+        "revenue": 0
+      }
+    ]
+  }
+}
+No links
+400
+Bad Request
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+401
+Unauthorized
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+404
+Not Found
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+413
+Payload Too Large
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+422
+Unprocessable Entity
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+500
+Internal Server Error
+
+Media type
+
+*/*
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": "string"
+}
+No links
+
