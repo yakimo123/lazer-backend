@@ -6,7 +6,7 @@ import com.laserorder.backend.service.OrderRecommendationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
+
 
 @RestController
 @RequestMapping("/api/v1/recommendations")
@@ -16,19 +16,30 @@ public class OrderRecommendationController {
 
     private final OrderRecommendationService orderRecommendationService;
 
+    /**
+     * Retrieves AI-based recommendations for image engraving size and print pricing selection.
+     * The response contains a detailed JSON evaluating all available presets
+     * against auto-scaling logic rules:
+     * - fillRatioPercent: Economy scoring on wasted print space
+     * - effectiveSize: Predicted engraving size after bounding box scale
+     * - riskAreas: Detail warnings about potential burn marks or detail loss
+     * - recommendation.primary: The final AI-decided optimal size and pricing preset
+     */
     @PostMapping("/size")
-    public Mono<ApiResponse<SvgAnalysisGeminiResponse>> getRecommendation(
+    public ApiResponse<SvgAnalysisGeminiResponse> getRecommendation(
             @RequestParam("pngUrl") String pngUrl,
             @RequestParam(value = "materialId", required = false) Long materialId,
             @RequestParam(value = "machineId", required = false) Long machineId) {
 
         log.info("Received request for size recommendation from URL: {}", pngUrl);
 
-        return orderRecommendationService.getRecommendation(pngUrl, materialId, machineId)
-                .map(ApiResponse::success)
-                .onErrorResume(e -> {
-                    log.error("Recommendation error: {}", e.getMessage());
-                    return Mono.just(ApiResponse.error(500, "Failed to get recommendation: " + e.getMessage()));
-                });
+        try {
+            SvgAnalysisGeminiResponse response = 
+                orderRecommendationService.getRecommendation(pngUrl, materialId, machineId);
+            return ApiResponse.success(response);
+        } catch (Exception e) {
+            log.error("Recommendation error: {}", e.getMessage());
+            return ApiResponse.error(500, "Failed to get recommendation: " + e.getMessage());
+        }
     }
 }

@@ -12,8 +12,7 @@ import com.laserorder.backend.service.SvgAnalysisService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
+
 
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -32,67 +31,69 @@ public class OrderRecommendationServiceImpl implements OrderRecommendationServic
     private final AsyncOrderProcessingService asyncOrderProcessingService;
 
     @Override
-    public Mono<SvgAnalysisGeminiResponse> getRecommendation(
+    public SvgAnalysisGeminiResponse getRecommendation(
             String pngUrl,
             Long materialId,
             Long machineId) {
 
-        log.info("Collecting data for SVG recommendation from URL (Reactive). pngUrl={}, materialId={}, machineId={}", 
+        log.info("Collecting data for SVG recommendation from URL. pngUrl={}, materialId={}, machineId={}", 
                 pngUrl, materialId, machineId);
 
-        return Mono.fromCallable(() -> {
-            // 1. Tải PNG và chuyển đổi sang SVG (Blocking I/O wrapped in Callable)
-            byte[] pngBytes = asyncOrderProcessingService.downloadFromUrl(pngUrl);
+        // 1. Tải PNG và chuyển đổi sang SVG (Blocking I/O)
+        String tempPrefix = UUID.randomUUID().toString();
+        Path tempPng = null;
+        Path tempSvg = null;
+        byte[] svgContent = null;
+        byte[] pngBytes = null;
+        
+        try {
+            pngBytes = asyncOrderProcessingService.downloadFromUrl(pngUrl);
+            tempPng = Files.createTempFile("rec_in_" + tempPrefix, ".png");
+            tempSvg = Files.createTempFile("rec_out_" + tempPrefix, ".svg");
             
-            String tempPrefix = UUID.randomUUID().toString();
-            Path tempPng = Files.createTempFile("rec_in_" + tempPrefix, ".png");
-            Path tempSvg = Files.createTempFile("rec_out_" + tempPrefix, ".svg");
+            Files.write(tempPng, pngBytes);
+            svgContent = asyncOrderProcessingService.convertPngToSvg(tempPng, tempSvg);
             
-            try {
-                Files.write(tempPng, pngBytes);
-                byte[] svgContent = asyncOrderProcessingService.convertPngToSvg(tempPng, tempSvg);
-                
-                if (svgContent == null) {
-                    throw new RuntimeException("Failed to convert image to SVG for recommendation");
-                }
-                
-                return new ProcessingResult(pngBytes, svgContent);
-            } finally {
-                Files.deleteIfExists(tempPng);
-                Files.deleteIfExists(tempSvg);
+            if (svgContent == null) {
+                throw new RuntimeException("Failed to convert image to SVG for recommendation");
             }
-        })
-        .subscribeOn(Schedulers.boundedElastic()) // Run on boundedElastic for blocking I/O
-        .flatMap(result -> {
-            // 2. Phân tích SVG lấy metrics kỹ thuật
-            SvgAnalysisResponse metrics = svgAnalysisService.analyzeSvg(result.svgContent);
-
-            // 3. Lấy danh sách giá (PrintPricing) dựa trên vật liệu và máy
-            List<PrintPricing> availableSizes;
-            if (materialId != null && machineId != null) {
-                availableSizes = printPricingRepository.findByMaterialIdAndLaserMachineId(materialId, machineId);
-            } else if (materialId != null) {
-                availableSizes = printPricingRepository.findByMaterialId(materialId);
-            } else {
-                availableSizes = printPricingRepository.findAll();
+        } catch (Exception e) {
+            throw new RuntimeException("Lỗi IO khi xử lý file ảnh: " + e.getMessage(), e);
+        } finally {
+            if (tempPng != null) {
+                try { Files.deleteIfExists(tempPng); } catch (Exception ignored) {}
             }
+            if (tempSvg != null) {
+                try { Files.deleteIfExists(tempSvg); } catch (Exception ignored) {}
+            }
+        }
 
-            // 4. Khởi tạo chính sách Custom Size
-            CustomSizePolicy policy = CustomSizePolicy.builder()
-                .allowed(true)
-                .minWidthMm(50.0)
-                .maxWidthMm(300.0)
-                .minHeightMm(50.0)
-                .maxHeightMm(300.0)
-                .stepMm(5.0)
-                .pricePerCm2(new BigDecimal("15000"))
-                .note("Kích thước làm tròn đến 5mm")
-                .build();
+        // 2. Phân tích SVG lấy metrics kỹ thuật
+        SvgAnalysisResponse metrics = svgAnalysisService.analyzeSvg(svgContent);
 
-            // 5. Gọi Gemini để kết hợp ảnh và metrics đưa ra gợi ý
-            return geminiService.recommend(result.pngBytes, metrics, availableSizes, policy);
-        });
+        // 3. Lấy danh sách giá (PrintPricing) dựa trên vật liệu và máy
+        List<PrintPricing> availableSizes;
+        if (materialId != null && machineId != null) {
+            availableSizes = printPricingRepository.findByMaterialIdAndLaserMachineId(materialId, machineId);
+        } else if (materialId != null) {
+            availableSizes = printPricingRepository.findByMaterialId(materialId);
+        } else {
+            availableSizes = printPricingRepository.findAll();
+        }
+
+        // 4. Khởi tạo chính sách Custom Size
+        CustomSizePolicy policy = CustomSizePolicy.builder()
+            .allowed(true)
+            .minWidthMm(50.0)
+            .maxWidthMm(300.0)
+            .minHeightMm(50.0)
+            .maxHeightMm(300.0)
+            .stepMm(5.0)
+            .pricePerCm2(new BigDecimal("15000"))
+            .note("Kích thước làm tròn đến 5mm")
+            .build();
+
+        // 5. Gọi Gemini để kết hợp ảnh và metrics đưa ra gợi ý (Block the Mono)
+        return geminiService.recommend(pngBytes, metrics, availableSizes, policy).block();
     }
-
-    private record ProcessingResult(byte[] pngBytes, byte[] svgContent) {}
 }

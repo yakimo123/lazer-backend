@@ -45,7 +45,8 @@ public class SvgAnalysisGeminiResponse {
         private boolean visualPass;
         private String verdict; // REJECTED, ACCEPTED
         private List<String> rejectedReasons;
-        private Double distortionPercent;
+        private Double fillRatioPercent;
+        private String effectiveSize;
         private List<String> issues;
     }
 

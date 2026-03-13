@@ -17,4 +17,5 @@ public interface OrderService {
     OrderResponse approveOrder(Long id);
     OrderResponse rejectOrder(Long id, String reason);
     OrderResponse updateEngravingParameters(Long orderId, UpdateEngravingParameterRequest request);
+    OrderResponse reprocessOrder(Long id);
 }
