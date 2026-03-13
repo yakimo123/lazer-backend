@@ -67,6 +67,9 @@ public class Order {
     @Column(name = "gcode_url")
     private String gcodeUrl;
 
+    @Column(name = "svg_url")
+    private String svgUrl;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

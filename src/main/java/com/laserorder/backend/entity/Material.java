@@ -20,6 +20,9 @@ public class Material {
     @Column
     private String color;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     /** Optional description: e.g. "Wood - 3mm", "Acrylic - Transparent" */
     @Column
     private String description;

@@ -29,4 +29,11 @@ public class CreateOrderRequest {
      */
     @NotNull
     private Long imageId;
+
+    /**
+     * Optional custom size (e.g., recommended by AI).
+     * If provided, this size will be used instead of auto-calculating 
+     * a proportional size from the print pricing configuration.
+     */
+    private String size;
 }

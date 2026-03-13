@@ -1,7 +1,7 @@
 package com.laserorder.backend.service;
 
 import com.laserorder.backend.dto.response.SvgAnalysisGeminiResponse;
-import reactor.core.publisher.Mono;
+
 
 public interface OrderRecommendationService {
     /**
@@ -12,7 +12,7 @@ public interface OrderRecommendationService {
      * @param machineId       ID máy laser (optional)
      * @return Gợi ý kích thước từ Gemini
      */
-    Mono<SvgAnalysisGeminiResponse> getRecommendation(
+    SvgAnalysisGeminiResponse getRecommendation(
         String pngUrl,
         Long materialId,
         Long machineId

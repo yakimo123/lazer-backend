@@ -56,6 +56,15 @@ class OrderServiceImpl implements OrderService {
         Image image = imageRepository.findById(request.getImageId())
             .orElseThrow(() -> new RuntimeException("Image not found: " + request.getImageId()));
 
+        // Determine order size: use requested size if provided, else calculate proportionally
+        String finalSize;
+        if (request.getSize() != null && !request.getSize().isBlank()) {
+            finalSize = request.getSize();
+            validateSize(finalSize, pricing.getSize());
+        } else {
+            finalSize = calculateProportionalSize(image.getFilePath(), pricing.getSize());
+        }
+
         // Build and save order
         Order order = Order.builder()
             .customerName(request.getCustomerName())
@@ -63,7 +72,7 @@ class OrderServiceImpl implements OrderService {
             .shippingAddress(request.getShippingAddress())
             .material(pricing.getMaterial())
             .laserMachine(pricing.getLaserMachine())
-            .size(pricing.getSize())
+            .size(finalSize)
             .images(Set.of(image))
             .totalAmount(pricing.getBasePrice())
             .status("PENDING")
@@ -75,6 +84,7 @@ class OrderServiceImpl implements OrderService {
 
         Order savedOrder = orderRepository.save(order);
         log.info("Order {} created with status PENDING, totalAmount={}. Awaiting admin approval.", savedOrder.getId(), pricing.getBasePrice());
+
 
         // Tự động tạo EngravingParameter từ template của Material
         Material material = pricing.getMaterial();
@@ -166,6 +176,66 @@ class OrderServiceImpl implements OrderService {
         return orderMapper.toResponse(savedOrder);
     }
 
+    private void validateSize(String requestedSize, String pricingSize) {
+        try {
+            String[] reqParts = requestedSize.toLowerCase().split("x");
+            double reqW = Double.parseDouble(reqParts[0].trim());
+            double reqH = Double.parseDouble(reqParts[1].trim());
+
+            String[] priceParts = pricingSize.toLowerCase().split("x");
+            double maxW = Double.parseDouble(priceParts[0].trim());
+            double maxH = Double.parseDouble(priceParts[1].trim());
+
+            // Cho phép xoay dọc/ngang miễn là khớp khung tối đa
+            boolean fitsNormal = reqW <= maxW && reqH <= maxH;
+            boolean fitsRotated = reqW <= maxH && reqH <= maxW;
+
+            if (!fitsNormal && !fitsRotated) {
+                throw new RuntimeException(String.format("Requested size %s exceeds maximum allowed print pricing size %s.", requestedSize, pricingSize));
+            }
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Invalid size format. Expected format: WidthxHeight (e.g., 100x60).");
+        }
+    }
+
+    private String calculateProportionalSize(String imageUrl, String pricingSize) {
+        try (java.io.InputStream in = java.net.URI.create(imageUrl).toURL().openStream();
+             javax.imageio.stream.ImageInputStream iis = javax.imageio.ImageIO.createImageInputStream(in)) {
+
+            java.util.Iterator<javax.imageio.ImageReader> readers = javax.imageio.ImageIO.getImageReaders(iis);
+            if (readers.hasNext()) {
+                javax.imageio.ImageReader reader = readers.next();
+                try {
+                    reader.setInput(iis, true);
+                    int origWidth = reader.getWidth(0);
+                    int origHeight = reader.getHeight(0);
+
+                    String[] dimParts = pricingSize.toLowerCase().split("x");
+                    double maxW = Double.parseDouble(dimParts[0].trim());
+                    double maxH = Double.parseDouble(dimParts[1].trim());
+
+                    double scaleW = maxW / origWidth;
+                    double scaleH = maxH / origHeight;
+                    double scale = Math.min(scaleW, scaleH);
+
+                    double finalW = origWidth * scale;
+                    double finalH = origHeight * scale;
+
+                    log.info("Image original: {}x{} px", origWidth, origHeight);
+                    log.info("Pricing max: {}x{} mm", maxW, maxH);
+                    log.info("Scale chosen: {}, final size: {}x{} mm", scale, finalW, finalH);
+
+                    return String.format(java.util.Locale.US, "%.1fx%.1f", finalW, finalH);
+                } finally {
+                    reader.dispose();
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Failed to read image dimensions for URL {}: {}. Falling back to pricing size.", imageUrl, e.getMessage());
+        }
+        return pricingSize;
+    }
+
     @Override
     @Transactional
     public OrderResponse updateEngravingParameters(Long orderId, UpdateEngravingParameterRequest request) {
@@ -173,12 +243,6 @@ class OrderServiceImpl implements OrderService {
 
         Order order = orderRepository.findById(orderId)
             .orElseThrow(() -> new RuntimeException("Order not found: " + orderId));
-
-        if (!"PENDING".equals(order.getStatus())) {
-            throw new RuntimeException(
-                "Chỉ có thể cập nhật thông số khắc khi đơn hàng đang chờ duyệt (PENDING). Trạng thái hiện tại: " + order.getStatus()
-            );
-        }
 
         EngravingParameter params = engravingParameterRepository.findByOrderId(orderId)
             .orElseGet(() -> EngravingParameter.builder().order(order).build());
@@ -196,5 +260,28 @@ class OrderServiceImpl implements OrderService {
             orderId, request.getPower(), request.getSpeed(), request.getDpi(), request.getPasses(), request.getMode());
 
         return orderMapper.toResponse(order);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse reprocessOrder(Long id) {
+        log.info("Reprocessing order {}", id);
+        Order order = orderRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Order not found: " + id));
+
+        if ("PENDING".equals(order.getStatus()) || "REJECTED".equals(order.getStatus())) {
+            throw new RuntimeException(
+                "Không thể xử lý lại đơn hàng với trạng thái: " + order.getStatus() + ". Đơn hàng phải được duyệt (APPROVED) trước đó."
+            );
+        }
+
+        order.setStatus("PROCESSING_IMAGE");
+        Order savedOrder = orderRepository.save(order);
+        // Trigger async image → G-code processing now that admin has reprocessOrder
+        applicationEventPublisher.publishEvent(
+                new com.laserorder.backend.event.OrderCreatedEvent(this, savedOrder.getId())
+        );
+
+        return orderMapper.toResponse(savedOrder);
     }
 }

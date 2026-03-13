@@ -183,18 +183,34 @@ class GeminiServiceImpl implements GeminiService {
             %s
 
             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            QUY TẮC ĐÁNH GIÁ GÓI CÓ SẴN:
+            QUY TẮC ĐÁNH GIÁ GÓI CÓ SẴN (PRESET):
             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            Hệ thống backend ĐÃ CÓ TÍNH NĂNG AUTO-SCALE: mọi ảnh gửi vào sẽ được tự động thu phóng (giữ nguyên aspect ratio gốc) sao cho lọt lòng vừa khít bên trong kích thước của gói PrintPricing. Do đó kích thước khắc thực tế có thể sẽ nhỏ hơn kích thước gói.
+            
+            Cách tính kích thước khắc hiệu dụng (effective size):
+              scale = min(presetWidth / imageWidth, presetHeight / imageHeight)
+              effectiveWidth  = imageWidth  * scale
+              effectiveHeight = imageHeight * scale
+
             Một gói là ELIGIBLE khi thỏa CẢ 3 điều kiện:
-              1. SAFETY : widthMm >= recommendedMinWidthMm
-                          VÀ heightMm >= recommendedMinHeightMm
-              2. RATIO  : |gói_ratio - aspectRatio| / aspectRatio <= 0.25
-              3. VISUAL : nhìn ảnh, chi tiết quan trọng vẫn đọc được ở size đó
+              1. SAFETY (An toàn khắc): Kích thước khắc HIỆU DỤNG (effectiveWidth, effectiveHeight) PHẢI lớn hơn kích thước tối thiểu đảm bảo an toàn (recommendedMinWidthMm, recommendedMinHeightMm).
+              2. ECONOMY (Tiết kiệm phôi): Hình không bị lọt thỏm quá mức trong gói. Phần diện tích dư thừa của phôi sau khi auto-scale không được quá 40%% (fillRatioPercent >= 60%%).
+              3. VISUAL: nhìn ảnh, chi tiết quan trọng vẫn đọc được ở phần kích thước hiệu dụng đó.
 
             Nếu KHÔNG có gói nào ELIGIBLE → strategy = USE_CUSTOM
             Nếu CÓ ít nhất 1 gói ELIGIBLE:
-              - Gói tốt nhất rõ ràng       → strategy = USE_PRESET
-              - Custom sẽ tốt hơn đáng kể → strategy = PRESET_WITH_CUSTOM_OPTION
+              - Gói lấp đầy tốt và kích thước an toàn ráp vô khớp       → strategy = USE_PRESET
+              - Preset xài tạm được nhưng nếu theo Custom Size sẽ đẹp hơn, tối ưu phôi hơn nhiều → strategy = PRESET_WITH_CUSTOM_OPTION
+
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            QUY TẮC ĐỀ XUẤT KÍCH THƯỚC TÙY CHỈNH (CUSTOM SIZE):
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            Khi chọn `strategy` là USE_CUSTOM hoặc PRESET_WITH_CUSTOM_OPTION, bạn PHẢI tự tính toán một Custom Size tuyệt vời nhất để đề xuất trong object `primary` hoặc `alternatives` (với "type": "CUSTOM").
+            Yêu cầu bắt buộc khi tạo Custom Size:
+              1. BẮT BUỘC tôn trọng tỷ lệ khung hình (aspect ratio) của ảnh gốc.
+              2. Kích thước đề xuất PHẢI lớn hơn hoặc bằng kích thước an toàn tối thiểu.
+              3. PHẢI nằm trong vùng cho phép của CHÍNH SÁCH CUSTOM SIZE (không vượt quá min/max width/height).
+              4. PHẢI làm tròn kích thước theo `stepMm` trong chính sách (ví dụ step 5mm thì số đo phải là 50, 55, 60...).
 
             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
             CẤU TRÚC JSON TRẢ VỀ (BẮT BUỘC):
@@ -221,7 +237,8 @@ class GeminiServiceImpl implements GeminiService {
                   "visualPass": true,
                   "verdict": "ACCEPTED|REJECTED",
                   "rejectedReasons": [],
-                  "distortionPercent": 0.0,
+                  "fillRatioPercent": 85.5,
+                  "effectiveSize": "80x60",
                   "issues": []
                 }
               ],
