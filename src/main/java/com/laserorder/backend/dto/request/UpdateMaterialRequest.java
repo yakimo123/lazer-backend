@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 public class UpdateMaterialRequest {
     private String name;
     private String color;
+    private String imageUrl;
     private String description;
 
     @DecimalMin("0.0")

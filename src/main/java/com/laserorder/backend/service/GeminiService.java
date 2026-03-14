@@ -25,4 +25,26 @@ public interface GeminiService {
      * @return Mono containing the Gemini response with generated image
      */
     Mono<GeminiResponse> generateImage(String prompt);
+
+    /**
+     * Phân tích SVG và gợi ý kích thước phù hợp nhất dựa trên PNG preview và kết quả đo đạc.
+     */
+    Mono<com.laserorder.backend.dto.response.SvgAnalysisGeminiResponse> recommend(
+        byte[] cleanedPngBytes,
+        com.laserorder.backend.dto.response.SvgAnalysisResponse metrics,
+        java.util.List<com.laserorder.backend.entity.PrintPricing> availableSizes,
+        com.laserorder.backend.dto.request.SvgAnalysisGeminiRequest.CustomSizePolicy policy
+    );
+
+    record SizeDimension(double widthMm, double heightMm) {
+        public static SizeDimension parse(String size) {
+            // "100x60" → width=100, height=60
+            String[] parts = size.toLowerCase().split("x");
+            return new SizeDimension(
+                Double.parseDouble(parts[0].trim()),
+                Double.parseDouble(parts[1].trim())
+            );
+        }
+        public double ratio() { return widthMm / heightMm; }
+    }
 }

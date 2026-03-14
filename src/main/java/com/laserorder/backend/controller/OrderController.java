@@ -77,4 +77,10 @@ public class OrderController {
             @Valid @RequestBody UpdateEngravingParameterRequest request) {
         return ApiResponse.success(orderService.updateEngravingParameters(id, request));
     }
+
+    @PostMapping("/{id}/reprocess")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<OrderResponse> reprocess(@PathVariable Long id) {
+        return ApiResponse.success(orderService.reprocessOrder(id));
+    }
 }

@@ -74,8 +74,12 @@ class SvgPostProcessorServiceImpl implements SvgPostProcessorService {
             String targetH = dimParts[1].trim();
 
             // Replace pixel width/height with physical width/height in mm
-            modifiedSvgTag = modifiedSvgTag.replaceFirst("width\\s*=\\s*\"[^\"]*\"", "width=\"" + targetW + "mm\"");
-            modifiedSvgTag = modifiedSvgTag.replaceFirst("height\\s*=\\s*\"[^\"]*\"", "height=\"" + targetH + "mm\"");
+//            modifiedSvgTag = modifiedSvgTag.replaceFirst("width\\s*=\\s*\"[^\"]*\"", "width=\"" + targetW + "mm\"");
+//            modifiedSvgTag = modifiedSvgTag.replaceFirst("height\\s*=\\s*\"[^\"]*\"", "height=\"" + targetH + "mm\"");
+
+            // REMOVE width and height attributes
+            modifiedSvgTag = modifiedSvgTag.replaceAll("\\swidth\\s*=\\s*\"[^\"]*\"", "");
+            modifiedSvgTag = modifiedSvgTag.replaceAll("\\sheight\\s*=\\s*\"[^\"]*\"", "");
 
             String fixedContent = svgContent.replace(svgTag, modifiedSvgTag);
             Files.writeString(svgPath, fixedContent, StandardCharsets.UTF_8);

@@ -16,6 +16,8 @@ public class CreateMaterialRequest {
 
     private String color;
 
+    private String imageUrl;
+
     private String description;
 
     @NotNull
