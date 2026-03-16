@@ -367,7 +367,7 @@ public class AsyncOrderProcessingServiceImpl implements AsyncOrderProcessingServ
                 "--colormode",        "bw",
                 "--preset",           "bw",
                 "--mode",             "spline",
-                "--filter_speckle",   "10",
+                "--filter_speckle",   "0",
                 "--corner_threshold", "60",
                 "--path_precision",   "3"
         };
