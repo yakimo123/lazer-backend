@@ -44,8 +44,8 @@ public class SecurityConfig {
                     "/swagger-ui/**", 
                     "/v3/api-docs/**", 
                     "/swagger-ui.html",
-                     "/api/v1/payment/vnpay-return",
-                     "/api/v1/payment/vnpay-ipn"  // IPN callback từ VNPay server
+                     "/api/v1/payments/vnpay-return",
+                     "/api/v1/payments/vnpay-ipn"  // IPN callback từ VNPay server
                 ).permitAll()
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
                 .requestMatchers("/api/user/**").hasAnyRole("USER", "ADMIN")
