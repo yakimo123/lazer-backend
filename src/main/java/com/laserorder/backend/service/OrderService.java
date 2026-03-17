@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface OrderService {
     OrderResponse createOrder(CreateOrderRequest request);
-    Page<OrderResponse> getAllOrders(Pageable pageable);
+    Page<OrderResponse> getAllOrders(String status, Pageable pageable);
     List<OrderResponse> getOrdersByUserId(Long userId);
     List<OrderResponse> getOrdersByCustomerPhone(String customerPhone);
     OrderResponse getOrderById(Long id);

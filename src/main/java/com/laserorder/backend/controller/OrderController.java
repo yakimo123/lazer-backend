@@ -34,8 +34,9 @@ public class OrderController {
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Page<OrderResponse>> getAll(
+            @RequestParam(required = false) String status,
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        return ApiResponse.success(orderService.getAllOrders(pageable));
+        return ApiResponse.success(orderService.getAllOrders(status, pageable));
     }
 
     @GetMapping("/{id}")
