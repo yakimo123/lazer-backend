@@ -109,7 +109,11 @@ class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Page<OrderResponse> getAllOrders(Pageable pageable) {
+    public Page<OrderResponse> getAllOrders(String status, Pageable pageable) {
+        if (status != null && !status.isBlank()) {
+            return orderRepository.findByStatus(status, pageable)
+                .map(orderMapper::toResponse);
+        }
         return orderRepository.findAll(pageable)
             .map(orderMapper::toResponse);
     }

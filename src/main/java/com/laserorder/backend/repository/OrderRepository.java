@@ -25,6 +25,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @EntityGraph(attributePaths = {"user", "engravingParameter"})
     Page<Order> findAll(Pageable pageable);
 
+    @EntityGraph(attributePaths = {"user", "engravingParameter"})
+    Page<Order> findByStatus(String status, Pageable pageable);
+
     @Override
     @EntityGraph(attributePaths = {"user", "engravingParameter"})
     Optional<Order> findById(Long id);
